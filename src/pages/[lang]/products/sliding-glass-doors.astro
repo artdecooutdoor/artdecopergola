@@ -68,12 +68,12 @@ const colorImagesMap = {
 				t('slidingGlassDoors.heroDesc2')
 			]}
 			image="/images/products/sliding-glass-doors.webp"
-			imageAlt="Sliding Glass Doors System"
+			imageAlt={t("slidingGlassDoors.heroTitle")}
 			buttonText={t('slidingGlassDoors.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
 		/>
-	<main>
+	
 		<!-- Technical Information Component -->
 		<TechnicalInformation 
 			title={technicalData.title}
@@ -94,7 +94,7 @@ const colorImagesMap = {
 
 				<div class="col col-text">
 					<div class="content-wrapper">
-						<h1 class="main-title anim-fade-up">{t('slidingGlassDoors.advantagesTitle')}</h1>
+						<h2 class="main-title anim-fade-up">{t('slidingGlassDoors.advantagesTitle')}</h2>
 
 						<div class="item-block anim-fade-up delay-100">
 							<h3 class="item-title">{t('slidingGlassDoors.spaceEfficiencyTitle')}</h3>

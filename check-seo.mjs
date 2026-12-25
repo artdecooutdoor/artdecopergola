@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync(p,'utf8'),site='https://artdecopergola.com';
+const urls=[...read('dist/sitemap.xml').matchAll(/<loc>([^<]+)/g)].map(x=>x[1]);
+assert.equal(new Set(urls).size,57);
+const titles=new Set(),descs=new Set(),errors=[];
+for(const url of urls){
+ const path=url.slice(site.length),html=read('dist'+path+'index.html');
+ const check=(v,s)=>{if(!v)errors.push([path,s])};
+ check(!html.includes('localhost:4321'),'localhost');
+ check(html.includes('rel="canonical" href="'+url+'"'),'canonical');
+ check((html.match(/<h1\b/gi)||[]).length===1,'H1 '+(html.match(/<h1\b/gi)||[]).length);
+ const title=html.match(/<title>([^<]+)/)?.[1],desc=html.match(/name="description" content="([^"]+)/)?.[1];
+ check(title&&!titles.has(title),'title');titles.add(title);
+ check(desc&&!descs.has(desc),'description');descs.add(desc);
+ for(const l of ['en','az','ru','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en':l)+path.slice(3)+'"'),'alternate '+l);
+ const graph=html.match(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/s)?.[1];
+ check(graph&&JSON.parse(graph)['@graph'].length>=2,'schema');
+ const image=html.match(/property="og:image" content="([^"]+)/)?.[1];
+ check(image&&fs.existsSync('dist'+new URL(image).pathname),'image');
+ if(path.includes('/products/'))check(html.includes('href="'+path.slice(0,3)+'/contact/'),'contact');
+ if(path.endsWith('/products/'))for(const u of urls.filter(x=>x.startsWith(url)&&x!==url))check(html.includes(u.slice(site.length).replace(/\/$/,'')),'missing '+u);
+}
+console.log(urls.length,'pages',titles.size,'titles',descs.size,'descriptions',errors.length,'errors',errors.slice(0,10));if(errors.length)process.exit(1);
+

@@ -22,7 +22,7 @@ const t = useTranslations(lang);
 ---
 
 <Layout title={t('retractableLouveredRoof.title')}>
-	<main>
+	
 				<!-- HERO SECTION -->
 		<Hero 
 			title={t('retractableLouveredRoof.heroTitle')}
@@ -31,7 +31,7 @@ const t = useTranslations(lang);
 				t('retractableLouveredRoof.heroDesc2')
 			]}
 			image="/images/products/retractable-louvered-roof.webp"
-			imageAlt="Retractable Louvered Roof System"
+			imageAlt={t("retractableLouveredRoof.heroTitle")}
 			buttonText={t('retractableLouveredRoof.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
@@ -43,7 +43,7 @@ const t = useTranslations(lang);
 				<!-- HEADER -->
 				<header class="header reveal">
 					<span class="header__badge">{t('retractableLouveredRoof.systemFeatures')}</span>
-					<h1 class="header__title" set:html={t('retractableLouveredRoof.engineeredTitle')}></h1>
+					<h2 class="header__title" set:html={t('retractableLouveredRoof.engineeredTitle')}></h2>
 					<p class="header__desc">
 						{t('retractableLouveredRoof.engineeredDesc')}
 					</p>
@@ -289,7 +289,7 @@ const t = useTranslations(lang);
 
 			<div class="col col-text padding-right">
 				<div class="content-wrapper">
-						<h1 class="main-title anim-fade-up" set:html={t('retractableLouveredRoof.mechanicalDataTitle')}></h1>
+						<h2 class="main-title anim-fade-up" set:html={t('retractableLouveredRoof.mechanicalDataTitle')}></h2>
 						<h3 class="item-title">{t('retractableLouveredRoof.ledLightingTitle')}</h3>
 						<p class="item-text">
 							{t('retractableLouveredRoof.ledLightingText')}
@@ -342,7 +342,7 @@ const t = useTranslations(lang);
 					
 					<!-- LEFT: TEXT CONTENT -->
 					<div class="content-side">
-<h1 class="main-title" set:html={t('retractableLouveredRoof.ideasTitle')}></h1>
+<h2 class="main-title" set:html={t('retractableLouveredRoof.ideasTitle')}></h2>
 						
 						<div class="feature-list">
 							
@@ -399,7 +399,7 @@ const t = useTranslations(lang);
 				</div>
 			</div>
 		</section>
-	</main>
+	
 </Layout>
 
 <script>

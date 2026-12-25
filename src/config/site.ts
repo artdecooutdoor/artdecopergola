@@ -3,7 +3,7 @@ import type { SiteConfig } from '../types';
 
 export const SITE: SiteConfig = {
   name: import.meta.env.PUBLIC_SITE_NAME || 'Art Deco',
-  url: import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321',
+  url: import.meta.env.PUBLIC_SITE_URL || 'https://artdecopergola.com',
   description: import.meta.env.PUBLIC_SITE_DESCRIPTION || 'Premium outdoor living solutions',
   
   defaultLocale: (import.meta.env.PUBLIC_DEFAULT_LOCALE as 'en' | 'ru' | 'az') || 'en',

@@ -61,7 +61,7 @@ const colorImagesMap = {
 ---
 
 <Layout title={t('liftSlidingDoors.title')}>
-	<main>
+	
 				<!-- HERO SECTION -->
 		<Hero 
 			title={t('liftSlidingDoors.heroTitle')}
@@ -71,7 +71,7 @@ const colorImagesMap = {
 				t('liftSlidingDoors.heroDesc3')
 			]}
 			image="/images/products/lift-sliding-doors.webp"
-			imageAlt="Lift & Sliding Doors System"
+			imageAlt={t("liftSlidingDoors.heroTitle")}
 			buttonText={t('liftSlidingDoors.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
@@ -192,5 +192,5 @@ const colorImagesMap = {
 
 		<!-- COLOR OPTIONS COMPONENT -->
 		<ColorOptions images={colorImagesMap} />
-	</main>
+	
 </Layout>

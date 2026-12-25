@@ -50,7 +50,7 @@ const technicalData = {
 ---
 
 <Layout title={t('sunRoomSystems.title')}>
-	<main>
+	
 				<!-- HERO SECTION -->
 		<Hero 
 			title={t('sunRoomSystems.heroTitle')}
@@ -59,7 +59,7 @@ const technicalData = {
 				t('sunRoomSystems.heroDesc2')
 			]}
 			image="/images/products/sun-room-systems.webp"
-			imageAlt="Sun Room Systems showcase"
+			imageAlt={t("sunRoomSystems.heroTitle")}
 			buttonText={t('sunRoomSystems.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
@@ -79,7 +79,7 @@ const technicalData = {
 				<div class="models-grid">
 					<!-- Left Column -->
 					<div class="models-info" id="info-animate">
-						<h1 class="models-hero-title" set:html={t('sunRoomSystems.ideasTitle')}></h1>
+						<h2 class="models-hero-title" set:html={t('sunRoomSystems.ideasTitle')}></h2>
 						
 						<div class="ideas-list">
 							<div class="idea-item">
@@ -127,7 +127,7 @@ const technicalData = {
 				'7016': '/images/products/sun-room-systems/RAL7016.webp'
 			}}
 		/>
-	</main>
+	
 </Layout>
 
 <script>

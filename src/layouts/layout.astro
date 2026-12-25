@@ -1,4 +1,6 @@
 ---
+import Advice from '../components/advice.astro';
+import catalog from '../config/catalog.json';
 import Navigation from '../components/navigation.astro';
 import Footer from '../components/footer.astro';
 import SEO from '../components/seo.astro';
@@ -17,6 +19,7 @@ export interface Props {
 
 const { title, description, image, canonical, type } = Astro.props;
 const locale = getLangFromUrl(Astro.url);
+const item=catalog.find(x=>Astro.url.pathname.replace(/\/$/,'')==='/'+locale+'/products/'+x.slug);
 ---
 
 <!doctype html>
@@ -39,6 +42,7 @@ const locale = getLangFromUrl(Astro.url);
 		<Navigation />
 		<main>
 			<slot />
+      {item && <Advice item={item} lang={locale} />}
 		</main>
 		<Footer locale={locale} />
 	</body>

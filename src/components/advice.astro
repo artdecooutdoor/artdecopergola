@@ -1,0 +1,22 @@
+---
+import catalog from '../config/catalog.json';
+const {item,lang}=Astro.props;
+const i=['az','en','ru'].indexOf(lang);
+const [, ,q,a]=item[lang];
+const related=[[6,1],[0,10],[9,11],[7,5],[8,11],[3,8],[0,1],[3,8],[4,5],[2,10],[6,11],[2,4]][catalog.findIndex(p=>p.slug===item.slug)];
+---
+<section class="ad-advice">
+<h2>{q}</h2><p>{a}</p>
+<h2>{['Qiymət təklifi necə alınır?','How do I get a quote?','Как получить расчёт стоимости?'][i]}</h2>
+<p>{['Məkanın enini, hündürlüyünü və ya damın dərinliyini, ünvanı və bir fotoşəkli göndərin. Qiymət ölçüdən, materialdan, mexanizmdən və quraşdırma şəraitindən asılıdır.','Send the width, height or roof projection, location and a photo. Pricing depends on dimensions, materials, hardware and installation access.','Пришлите ширину, высоту или вылет крыши, адрес и фото. Цена зависит от размеров, материалов, механизма и условий монтажа.'][i]}</p>
+<a class="ad-contact" href={'/'+lang+'/contact/'}>{['Qiymət təklifi alın','Request a quote','Запросить расчёт'][i]} →</a>
+<h2>{['Əlaqəli sistemlər','Related systems','Похожие системы'][i]}</h2>
+{related.map(n=><a class="ad-related" href={'/'+lang+'/products/'+catalog[n].slug+'/'}>{catalog[n][lang][0]} ↗</a>)}
+</section>
+<style>
+.ad-advice{max-width:1050px;padding:4px 6% 80px;margin:auto;color:#18232b;background:#fff;text-align:left}
+.ad-advice h2{font:600 clamp(22px,3vw,32px)/1.28 Montserrat,sans-serif;margin:32px 0 12px}
+.ad-advice p,.ad-advice a{font:400 17px/1.7 Montserrat,sans-serif}
+.ad-advice .ad-contact{display:inline-block;background:#17272d;color:white;border-radius:30px;padding:12px 24px;margin:22px 0}
+.ad-advice .ad-related{display:block;color:#685538;text-decoration:underline;padding:7px 0}
+</style>

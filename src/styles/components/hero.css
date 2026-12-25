@@ -157,3 +157,5 @@
     font-size: 16px; 
   }
 }
+
+.hero-view .hero-title{font-size:clamp(28px,3.5vw,56px);overflow-wrap:anywhere;text-wrap:balance}

@@ -12,32 +12,33 @@ interface Props extends Partial<SeoData> {
   type?: 'website' | 'article';
 }
 
-const {
-  title = SITE.name,
-  description = SITE.description,
-  image = '/images/og-image.jpg',
-  canonical,
-  locale = 'en',
-  type = 'website',
-} = Astro.props;
-
-const canonicalURL = canonical || new URL(Astro.url.pathname, SITE.url);
-const imageURL = new URL(image, SITE.url);
-const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
-
-// Alternate language URLs
-const alternateUrls = {
-  en: new URL(Astro.url.pathname.replace(/^\/(ru|az)/, ''), SITE.url),
-  ru: new URL(`/ru${Astro.url.pathname.replace(/^\/(ru|az)/, '')}`, SITE.url),
-  az: new URL(`/az${Astro.url.pathname.replace(/^\/(ru|az)/, '')}`, SITE.url),
-};
+import catalog from '../config/catalog.json';
+import {pages} from '../config/metadata';
+const {locale='en', type='website'} = Astro.props;
+const langIndex = ['az','en','ru'].indexOf(locale);
+const path = Astro.url.pathname.replace(/^\/(az|en|ru)(\/|$)/,'').replace(/^\/+|\/+$/g,'');
+const item = catalog.find(p=>path==='products/'+p.slug);
+const entry = item?.[locale] || pages[path as keyof typeof pages]?.[langIndex];
+const visible = !!entry;
+const title = entry?.[0] || Astro.props.title || SITE.name;
+const description = entry?.[1] || Astro.props.description || SITE.description;
+const fullTitle = title.includes('|') ? title : title+(item ? [' – Bakı','', ' в Баку'][langIndex] : '')+' | ArtDeco';
+const origin = Astro.site!.origin;
+const localized=(l:string)=>origin+'/'+l+'/'+(path?path+'/':'');
+const canonicalURL = localized(locale);
+const alternateUrls = {en:localized('en'),az:localized('az'),ru:localized('ru')};
+const imageURL = origin+(item && catalog.indexOf(item)<6 ? '/images/products/'+(item.slug==='retractable-pergola-roof'?'retractable-pergola-roofs':item.slug)+'.webp' : '/images/hero/pergola-white.webp');
+const org={'@type':'Organization','@id':origin+'/#org',name:'ArtDeco Outdoor',url:origin+'/'};
+const graph:any[]=[org,{'@type':path==='products'?'CollectionPage':'WebPage',name:title,url:canonicalURL,inLanguage:locale,description,publisher:{'@id':org['@id']}}];
+if(item)graph.push({'@type':'Service',name:title,url:canonicalURL,description,provider:{'@id':org['@id']}},{'@type':'BreadcrumbList',itemListElement:[['ArtDeco',localized(locale)],[pages.products[langIndex][0],localized(locale)+'products/'],[title,canonicalURL]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
 ---
+{visible ? <script type="application/ld+json" is:inline set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')} /> : <meta name="robots" content="noindex,follow"/>}
 
 <!-- Primary Meta Tags -->
 <title>{fullTitle}</title>
 <meta name="title" content={fullTitle} />
 <meta name="description" content={description} />
-<link rel="canonical" href={canonicalURL} />
+{visible && <link rel="canonical" href={canonicalURL} />}
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content={type} />
@@ -49,17 +50,17 @@ const alternateUrls = {
 <meta property="og:site_name" content={SITE.name} />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={fullTitle} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={imageURL} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
 
 <!-- Alternate Languages -->
-<link rel="alternate" hreflang="en" href={alternateUrls.en} />
-<link rel="alternate" hreflang="ru" href={alternateUrls.ru} />
-<link rel="alternate" hreflang="az" href={alternateUrls.az} />
-<link rel="alternate" hreflang="x-default" href={alternateUrls.en} />
+{visible && <link rel="alternate" hreflang="en" href={alternateUrls.en} />}
+{visible && <link rel="alternate" hreflang="ru" href={alternateUrls.ru} />}
+{visible && <link rel="alternate" hreflang="az" href={alternateUrls.az} />}
+{visible && <link rel="alternate" hreflang="x-default" href={alternateUrls.en} />}
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />

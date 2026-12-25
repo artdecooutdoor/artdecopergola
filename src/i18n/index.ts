@@ -38,5 +38,5 @@ export function useTranslations(lang: string) {
 }
 
 export function getLocalizedPath(path: string, locale: Locale): string {
-  return `/${locale}${path}`;
+  return `/${locale}${path}`.replace(/\/?$/, "/");
 }

@@ -1350,7 +1350,7 @@
 
 
 /* --- TYPOGRAPHY STYLES --- */
-.pergola-section h1.main-title {
+.pergola-section h2.main-title {
     font-size: 4rem;
     font-weight: var(--fw-extra-bold);
     line-height: 0.9;
@@ -1390,7 +1390,7 @@
         text-align: center;
     }
 
-    .pergola-section h1.main-title {
+    .pergola-section h2.main-title {
         font-size: 2rem;
         margin-bottom: 2rem;
     }

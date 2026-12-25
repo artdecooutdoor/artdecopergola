@@ -279,3 +279,5 @@
     }
 }
 
+
+.products-section .product-card__text{white-space:normal;overflow-wrap:anywhere;font-size:clamp(15px,1.35vw,22px);line-height:1.3}

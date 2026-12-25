@@ -17,4 +17,6 @@ const t = useTranslations(locale);
 <Layout title={t('products.title')}>
 	<!-- Our Products Component -->
 	<OurProducts {locale} />
+  <div class="ad-enquiry"><a href={'/'+locale+'/contact/'}>{({az:'Ölçüləri göndərin və qiymət təklifi alın',ru:'Отправить размеры и получить расчёт',en:'Send dimensions for a quote'})[locale]} →</a></div>
 </Layout>
+<style>.ad-enquiry{text-align:center;padding:0 5% 64px}.ad-enquiry a{display:inline-block;padding:16px 26px;border-radius:28px;background:#2f4f24;color:white;font:600 16px/1.5 Montserrat,sans-serif}</style>

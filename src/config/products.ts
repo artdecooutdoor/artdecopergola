@@ -36,4 +36,10 @@ export const products: Product[] = [
     slug: 'sliding-glass-doors',
     nameKey: 'products.slidingGlassDoors.title',
   },
+  {id:'7',slug:'rolling-roof',nameKey:'products.rolling-roof.title'},
+  {id:'8',slug:'aluminium-sliding-systems',nameKey:'products.aluminium-sliding-systems.title'},
+  {id:'9',slug:'sliding-windows',nameKey:'products.sliding-windows.title'},
+  {id:'10',slug:'glass-roof',nameKey:'products.glass-roof.title'},
+  {id:'11',slug:'zip-screen',nameKey:'products.zip-screen.title'},
+  {id:'12',slug:'terrace-veranda',nameKey:'products.terrace-veranda.title'},
 ];

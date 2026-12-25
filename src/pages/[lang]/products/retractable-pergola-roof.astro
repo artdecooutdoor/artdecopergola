@@ -30,17 +30,17 @@ const t = useTranslations(lang);
 				t('retractablePergolaRoof.heroDesc2')
 			]}
 			image="/images/products/retractable-pergola-roofs.webp"
-			imageAlt="Retractable Pergola Roof System"
+			imageAlt={t("retractablePergolaRoof.heroTitle")}
 			buttonText={t('retractablePergolaRoof.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
 		/>
-	<main>
+	
 		<!-- PERGOLA CONFIGURATOR SECTION -->
 		<div class="main-container">
 			<!-- HEADER -->
 			<header class="section-header">
-				<h1 set:html={t('retractablePergolaRoof.sectionTitle')}></h1>
+				<h2 set:html={t('retractablePergolaRoof.sectionTitle')}></h2>
 			</header>
 
 			<!-- SECTION 1: MODEL SELECTOR -->
@@ -155,7 +155,7 @@ const t = useTranslations(lang);
 			</section>
 
 		</div>
-	</main>
+	
 </Layout>
 
 <script is:inline define:vars={{ 

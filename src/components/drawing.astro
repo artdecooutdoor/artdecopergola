@@ -1,0 +1,23 @@
+---
+const {idx,lang}=Astro.props;
+const name=[
+ ['Lamellərin yığılma istiqaməti','Louvre stacking direction','Направление сдвига ламелей'],
+ ['İki relsli profilin üst görünüşü','Two-track frame from above','Две направляющие, вид сверху'],
+ ['Qanadın yana açılması','Horizontal sash movement','Сдвиг створки в сторону'],
+ ['Maili damda suyun axını','Rainwater flow on a sloped roof','Сток воды по наклонной крыше'],
+ ['Parçanın yan relslərlə enməsi','Fabric travelling down side guides','Движение ткани по направляющим'],
+ ['Terrasda sürmə qapı və yan şüşələr','Sliding entry and side glazing','Сдвижная дверь и боковые панели']
+][idx][['az','en','ru'].indexOf(lang)];
+---
+<figure>
+<svg viewBox="0 0 560 200" role="img" aria-label={name} fill="none" stroke="#244631" stroke-width="2.6" stroke-linejoin="round">
+<defs><marker id="arrowAD" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#ad5326" stroke="none"/></marker></defs>
+{idx===0 && <g><path d="M78 173V64H480V173M78 80H480"/>{Array.from({length:10},(_,i)=><path d={'M'+(98+i*13)+' 71l-8 -32h7l8 32Z'} fill="#739976"/>)}<path d="M457 37H250" marker-end="url(#arrowAD)" stroke="#ad5326"/></g>}
+{idx===1 && <g><path d="M56 68H504V132H56ZM56 100H504M70 68V132M490 68V132"/><path d="M76 78H300V91H76ZM260 109H485V122H260Z" fill="#91bca8"/><path d="M125 45H274M435 156H286" stroke="#ad5326" marker-end="url(#arrowAD)"/></g>}
+{idx===2 && <g><path d="M95 25H465V175H95ZM104 34H456V166H104ZM279 34V166"/><path d="M104 34H270V166H104Z" fill="#d2e4db"/><path d="M173 100H377" stroke="#ad5326" marker-end="url(#arrowAD)"/></g>}
+{idx===3 && <g><path d="M92 174V21M92 34L447 101V112L92 45ZM437 111V175M451 99V117H429"/><path d="M206 33L460 81V160" stroke="#ad5326" marker-end="url(#arrowAD)"/></g>}
+{idx===4 && <g><path d="M131 20H429V43H131ZM135 43V178M425 43V178M145 43V178M415 43V178"/><path d="M145 43H415V113H145Z" fill="#9db59a"/><path d="M280 81V163" stroke="#ad5326" marker-end="url(#arrowAD)"/></g>}
+{idx===5 && <g><path d="M62 70L153 23H492L413 70ZM62 70V176H413V70M492 23V129L413 176M150 70V176M238 70V176M326 70V176M454 46V151" fill="#e1ece4"/><path d="M194 118H108M282 118H368" stroke="#ad5326" marker-end="url(#arrowAD)"/></g>}
+</svg><figcaption>{name}</figcaption>
+</figure>
+<style>figure{margin:30px 0;background:#f2f6ef;border-radius:18px;padding:16px 8px;text-align:center}svg{width:100%;max-width:630px}figcaption{font:500 14px/1.5 Montserrat,sans-serif;color:#244631}</style>

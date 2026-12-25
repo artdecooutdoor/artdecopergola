@@ -61,7 +61,7 @@ const colorImagesMap = {
 ---
 
 <Layout title={t('vertiglassWindow.heroTitle')}>
-	<main>
+	
 		<!-- HERO SECTION -->
 		<Hero 
 			title={t('vertiglassWindow.heroTitle')}
@@ -71,7 +71,7 @@ const colorImagesMap = {
 				t('vertiglassWindow.heroDesc3')
 			]}
 			image="/images/products/vertiglass-window.webp"
-			imageAlt="VertiGlass Window System showcase"
+			imageAlt={t("vertiglassWindow.heroTitle")}
 			buttonText={t('vertiglassWindow.orderNow')}
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
@@ -97,7 +97,7 @@ const colorImagesMap = {
 
 				<div class="col col-text">
 					<div class="content-wrapper">
-						<h1 class="main-title anim-fade-up" set:html={t('vertiglassWindow.benefitsTitle')}></h1>
+						<h2 class="main-title anim-fade-up" set:html={t('vertiglassWindow.benefitsTitle')}></h2>
 
 						<div class="item-block anim-fade-up delay-100">
 							<h3 class="item-title">{t('vertiglassWindow.spaceEfficiencyTitle')}</h3>
@@ -200,7 +200,7 @@ const colorImagesMap = {
 
 		<!-- COLOR OPTIONS COMPONENT -->
 		<ColorOptions images={colorImagesMap} />
-	</main>
+	
 </Layout>
 
 <script>

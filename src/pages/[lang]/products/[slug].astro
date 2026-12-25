@@ -1,0 +1,38 @@
+---
+import Drawing from '../../../components/drawing.astro';
+import Layout from '../../../layouts/layout.astro';
+import catalog from '../../../config/catalog.json';
+import {pages} from '../../../config/metadata';
+export function getStaticPaths(){
+  return catalog.slice(6).flatMap(product=>['az','en','ru'].map(lang=>({params:{lang,slug:product.slug},props:{product}})));
+}
+const {product}=Astro.props;
+const lang=Astro.params.lang as 'az'|'en'|'ru';
+const i=['az','en','ru'].indexOf(lang);
+const [title,description]=product[lang];
+const idx=catalog.findIndex(x=>x.slug===product.slug)-6;
+const guides=[
+ ['Lamellərin yığılacağı tərəfi və damın açılmasını istədiyiniz məsafəni qeyd edin.','Mark the stacking end and the length of roof that should open.','Укажите сторону сборки ламелей и длину открываемой части.'],
+ ['Profilin birləşəcəyi döşəmə və divarın fotolarını əlavə edin.','Include photos of the wall and floor where the frame will meet them.','Добавьте фото пола и стены в местах примыкания профиля.'],
+ ['Pəncərə altlığının dərinliyini və qanadların hərəkət istiqamətini göstərin.','Note the sill depth and which way each sash should travel.','Укажите глубину подоконника и направление движения створок.'],
+ ['Damın divara birləşdiyi hündürlüyü və yağış suyunun axacağı tərəfi göstərin.','Include the fixing height on the wall and the direction of drainage.','Укажите высоту крепления к стене и направление стока воды.'],
+ ['Günəşin hansı saatlarda düşdüyünü və pərdənin bərkidiləcəyi sütunlar arasındakı məsafəni qeyd edin.','Tell us when the sun reaches the opening and measure between the posts.','Укажите время прямого освещения и расстояние между стойками.'],
+ ['Terrasın açıq tərəflərini, giriş qapısını və damın mövcud olub-olmadığını göstərin.','Show the open sides, main entrance and any existing roof.','Покажите открытые стороны, вход и существующую крышу.']
+];
+---
+<Layout title={title} description={description}>
+<article class="ad-guide">
+<a href={'/'+lang+'/products/'}>← {pages.products[i][0]}</a>
+<h1>{title}</h1><p>{description}</p>
+<Drawing {idx} {lang} />
+<h2>{['Ölçü üçün nə lazımdır?','What to measure','Что измерить'][i]}</h2>
+<p>{guides[idx][i]}</p>
+</article>
+</Layout>
+<style>
+.ad-guide{max-width:1050px;margin:auto;padding:clamp(130px,15vw,200px) 6% 36px;color:#18232b;background:white}
+.ad-guide a{color:#685538;font-size:15px;text-decoration:underline}
+.ad-guide h1{font:600 clamp(32px,5vw,68px)/1.1 Montserrat,sans-serif;letter-spacing:-.035em;margin:36px 0 24px;overflow-wrap:anywhere}
+.ad-guide h2{font:600 clamp(22px,3vw,32px)/1.25 Montserrat,sans-serif;margin:36px 0 12px}
+.ad-guide p{font:400 clamp(16px,1.7vw,20px)/1.7 Montserrat,sans-serif;max-width:65ch}
+</style>

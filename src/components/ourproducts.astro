@@ -1,4 +1,5 @@
 ---
+import catalog from '../config/catalog.json';
 import '../styles/components/ourproducts.css';
 import { useTranslations, getLocalizedPath } from '../i18n';
 import type { Locale } from '../types';
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const { locale = 'en' } = Astro.props;
+const Heading = /^\/(az|ru|en)\/products\/?$/.test(Astro.url.pathname) ? "h1" : "h2";
 const t = useTranslations(locale as Locale);
 ---
 
@@ -16,7 +18,7 @@ const t = useTranslations(locale as Locale);
 		
 		<!-- Header -->
 		<header class="products-header u-reveal">
-			<h2 class="products-header__title">{t('products.title')}</h2>
+			<Heading class="products-header__title">{t('products.title')}</Heading>
 		</header>
 
 		<!-- Grid -->
@@ -27,7 +29,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/retractable-louvered-roof-mini.webp" 
-						alt="Luxury Retractable Louvered Roof" 
+						alt={t("home.products.retractableLouveredRoofs")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -44,7 +46,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/retractable-pergola-roofs-mini.webp"  
-						alt="Modern Pergola Systems" 
+						alt={t("home.products.pergolaSystems")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -61,7 +63,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/sun-room-systems-mini.webp"  
-						alt="Premium Sun Room Systems" 
+						alt={t("home.products.sunRoomSystems")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -78,7 +80,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/lift-sliding-doors-mini.webp"  
-						alt="Architectural Lift-Sliding Door" 
+						alt={t("home.products.liftSlidingDoor")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -95,7 +97,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/vertiglass-window-mini.webp"  
-						alt="Automatic VertiGlass Window" 
+						alt={t("home.products.vertiglassWindow")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -112,7 +114,7 @@ const t = useTranslations(locale as Locale);
 				<div class="product-card__glow"></div>
 				<div class="product-card__image-wrapper">
 					<img src="/images/products/sliding-glass-doors-mini.webp"  
-						alt="Frameless Sliding Glass Doors" 
+						alt={t("home.products.slidingGlassDoors")} 
 						class="product-card__image"
 						loading="lazy">
 				</div>
@@ -126,6 +128,15 @@ const t = useTranslations(locale as Locale);
 
 		</div>
 	</div>
+<div class="ad-more">
+ {catalog.slice(6).map(p=><a href={'/'+locale+'/products/'+p.slug+'/'}>{p[locale as Locale][0]} <span aria-hidden="true">↗</span></a>)}
+</div>
+<style>
+.ad-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 36px;max-width:1300px;width:90%;margin:32px auto 0;text-align:left}
+.ad-more a{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid #92929288;color:inherit;font:600 17px/1.45 Montserrat,sans-serif;padding:22px 0;text-decoration:none}
+.ad-more a:hover{text-decoration:underline}
+</style>
+
 </section>
 
 <script>

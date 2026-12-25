@@ -18,7 +18,7 @@ const pathWithoutLang = currentPath
 // Function to get the correct locale path
 const getLocalePath = (lang: Locale): string => {
   const basePath = pathWithoutLang === '/' ? '' : pathWithoutLang;
-  return `/${lang}${basePath}` || `/${lang}/`;
+  return `/${lang}${basePath}/`;
 };
 ---
 

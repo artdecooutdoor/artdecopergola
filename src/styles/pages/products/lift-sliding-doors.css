@@ -254,7 +254,7 @@
         max-width: 100%;
     }
 
-    .pergola-section h1.main-title {
+    .pergola-section h2.main-title {
         font-size: 3rem;
     }
 
@@ -279,7 +279,7 @@
         max-width: 100%;
     }
 
-    .pergola-section h1.main-title {
+    .pergola-section h2.main-title {
         font-size: 2rem;
     }
 
@@ -314,7 +314,7 @@
         max-width: 100%;
     }
 
-    .pergola-section h1.main-title {
+    .pergola-section h2.main-title {
         font-size: 1.5rem;
         margin-bottom: 1.5rem;
     }

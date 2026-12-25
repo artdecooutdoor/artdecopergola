@@ -621,3 +621,6 @@
     transform: scale(1.02);
     background: var(--color-primary);
 }
+
+#productsDropdown{max-height:70vh;overflow-y:auto;width:min(440px,90vw)}
+#productsDropdown .dropdown-link,.mobile-sub-link{white-space:normal;line-height:1.35}

@@ -4,7 +4,7 @@ import { createClient } from '@sanity/client';
 const RESEND_API_KEY = import.meta.env.RESEND_API_KEY;
 const SANITY_API_TOKEN = import.meta.env.SANITY_API_TOKEN;
 
-const resend = new Resend(RESEND_API_KEY);
+
 
 // Create Sanity client with token inside API route
 const sanityClient = createClient({
@@ -19,6 +19,7 @@ const ADMIN_EMAIL = 'artdeco.can@gmail.com';
 const FROM_EMAIL = 'onboarding@resend.dev'; // Using Resend's verified domain
 
 export async function POST({ request }: any) {
+  const resend = new Resend(RESEND_API_KEY);
   try {
     let formData: any = {};
     

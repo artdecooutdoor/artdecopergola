@@ -8,8 +8,8 @@
     "contact": "Contact"
   },
   "hero": {
-    "title": "Better places with Artdeco Outdoor",
-    "subtitle": "Transform your spaces with premium, modern constructions",
+    "title": "Pergolas and architectural glazing",
+    "subtitle": "Made-to-measure shade and glazing for terraces, patios and balconies",
     "cta": "Explore Products",
     "contact": "Get a Quote"
   },
@@ -19,37 +19,55 @@
       "description": "At Artdeco outdoor, we are passionate about creating beautiful and functional outdoor and indoor living spaces. With over 15 years of experience in the industry, our company is currently operating in 8 countries."
     },
     "products": {
-      "retractableLouveredRoofs": "Retractable Louvered Roofs",
-      "pergolaSystems": "Pergola Systems",
-      "sunRoomSystems": "Sun Room Systems",
-      "liftSlidingDoor": "Lift-Sliding Door",
-      "vertiglassWindow": "VertiGlass Window",
-      "slidingGlassDoors": "Sliding Glass Doors"
+      "retractableLouveredRoofs": "Bioclimatic pergolas",
+      "pergolaSystems": "Retractable fabric pergolas",
+      "sunRoomSystems": "Winter gardens and sunrooms",
+      "liftSlidingDoor": "Lift-and-slide aluminium doors",
+      "vertiglassWindow": "Motorised guillotine windows",
+      "slidingGlassDoors": "Sliding glass doors and balcony glazing"
     }
   },
   "products": {
-    "title": "Our Products",
+    "title": "Pergolas, glazing and aluminium systems",
     "viewAll": "View All Products",
     "learnMore": "Learn More",
     "features": "Features",
     "specifications": "Specifications",
     "retractableLouveredRoof": {
-      "title": "Retractable Louvered Roof"
+      "title": "Bioclimatic pergolas"
     },
     "retractablePergolaRoof": {
-      "title": "Retractable Pergola Roof"
+      "title": "Retractable fabric pergolas"
     },
     "sunRoomSystems": {
-      "title": "Sun Room Systems"
+      "title": "Winter gardens and sunrooms"
     },
     "liftSlidingDoors": {
-      "title": "Lift-Sliding Doors"
+      "title": "Lift-and-slide aluminium doors"
     },
     "vertiglassWindow": {
-      "title": "Vertiglass Window"
+      "title": "Motorised guillotine windows"
     },
     "slidingGlassDoors": {
-      "title": "Sliding Glass Doors"
+      "title": "Sliding glass doors and balcony glazing"
+    },
+    "rolling-roof": {
+      "title": "Rolling Roof pergolas"
+    },
+    "aluminium-sliding-systems": {
+      "title": "Aluminium sliding systems"
+    },
+    "sliding-windows": {
+      "title": "Sliding windows"
+    },
+    "glass-roof": {
+      "title": "Glass roofs and skylights"
+    },
+    "zip-screen": {
+      "title": "Motorised ZIP screens"
+    },
+    "terrace-veranda": {
+      "title": "Terrace and veranda enclosures"
     }
   },
   "projects": {
@@ -227,8 +245,8 @@
     "thankYouMessage": "Thanks for subscribing — we'll send updates to your inbox."
   },
   "retractablePergolaRoof": {
-    "title": "Retractable Pergola Roof",
-    "heroTitle": "Retractable<br/>Pergola Roof",
+    "title": "Retractable fabric pergolas",
+    "heroTitle": "Retractable fabric pergolas",
     "heroDesc1": "Retractable Pergola: The Ultimate Solution for Outdoor Spaces! Our Retractable Pergola Models provide excellent solutions for your outdoor areas with a variety of color and design options!",
     "heroDesc2": "Pergolas are ideal for protecting your outdoor spaces from various weather conditions. They are perfect for patios, decks, verandas, terraces, restaurants, cafes, and as standalone structures to create covered areas for your home or restaurant. Constructed from aluminum and a vinyl-like composite material.",
     "sectionTitle": "Pergola Solutions",
@@ -249,8 +267,8 @@
     "orderNow": "ORDER NOW"
   },
   "retractableLouveredRoof": {
-    "title": "Retractable Louvered Roof",
-    "heroTitle": "Retractable<br/>Louvered Roof",
+    "title": "Bioclimatic pergolas",
+    "heroTitle": "Bioclimatic pergolas",
     "heroDesc1": "The Art Deco Retractable Louvered Roof is the perfect solution for covering terraces and patios. This advanced weather protection system features adjustable roof slats that allow for complete shade, partial shade, or an open sky view, all within a single structure.",
     "heroDesc2": "The Art Deco Louvered Roof offers optimal protection from sun, rain, and snow, while also ensuring excellent ventilation.",
     "systemFeatures": "System Features",
@@ -321,8 +339,8 @@
     "buttonText": "Order Now"
   },
   "sunRoomSystems": {
-    "title": "Sun Room Systems",
-    "heroTitle": "Sun Room<br/>Systems",
+    "title": "Winter gardens and sunrooms",
+    "heroTitle": "Winter gardens and sunrooms",
     "heroDesc1": "Our Sun Roof Systems offer a versatile window solution, providing full weather protection while allowing abundant natural light. Featuring insulated glass panels, they ensure energy efficiency and superior insulation.",
     "heroDesc2": "The sleek design integrates seamlessly with any architecture, and the high-quality materials guarantee durability and low maintenance. With easy operation and optional shading systems, our Sun Roof Systems create a comfortable and inviting space year-round.",
     "technicalTitle": "Sun Room Systems",
@@ -347,8 +365,8 @@
     "orderNow": "Order Now"
   },
   "liftSlidingDoors": {
-    "title": "Lift & Sliding Doors",
-    "heroTitle": "Lift & Sliding<br/>Doors",
+    "title": "Lift-and-slide aluminium doors",
+    "heroTitle": "Lift-and-slide aluminium doors",
     "heroDesc1": "Discover the perfect addition to your home, hotel, restaurant, or balcony with our innovative lift-sliding doors.",
     "heroDesc2": "Art Deco Products are renowned for their commitment to environmental sustainability, innovation, and exceptional quality.",
     "heroDesc3": "Embrace the magic of effortless operation as our lift-and-slide mechanism effortlessly opens even oversized vents with just the push of a finger. Enjoy unobstructed views and easy access to outdoor areas, enhancing the flow of your living spaces and creating a truly immersive experience with nature.",
@@ -386,7 +404,7 @@
     "glassLabel": "Glass Options"
   },
   "vertiglassWindow": {
-    "heroTitle": "VertiGlass<br/>Windows",
+    "heroTitle": "Motorised guillotine windows",
     "heroDesc1": "Our Vertiglass window systems feature vertically operating insulated glass panels that transform into a glass railing when fully opened, with the panels stacking neatly downward.",
     "heroDesc2": "These windows provide a seamless transition from a fully enclosed space to an open-air environment at the push of a button, allowing you to enjoy the outdoors while still being protected when needed.",
     "heroDesc3": "Ideal for balconies, hotels, restaurants, sunrooms, and terraces, our guillotine windows combine functionality and style to enhance any space.",
@@ -419,10 +437,11 @@
     "panel4Title": "4-Panel System",
     "panel4Desc": "Engineered for grand architectural openings and commercial storefronts needing maximum scale.",
     "smartMotionTitle": "Smart Vertical Motion",
-    "smartMotionDesc": "The <strong>VertiGlass Window System</strong> integrates double-layer insulated glass with a silent motor. Control your environment with absolute precision and enjoy superior thermal protection."
+    "smartMotionDesc": "The <strong>VertiGlass Window System</strong> integrates double-layer insulated glass with a silent motor. Control your environment with absolute precision and enjoy superior thermal protection.",
+    "title": "Motorised guillotine windows"
   },
   "slidingGlassDoors": {
-    "heroTitle": "Sliding Glass<br/>Doors",
+    "heroTitle": "Sliding glass doors and balcony glazing",
     "heroDesc1": "Our sliding doors transform spaces by making walls vanish seamlessly, merging the interior with the natural surroundings.",
     "heroDesc2": "These doors are a popular choice for a variety of settings, including homes, hotels, restaurants, and balconies. The modern glass architecture fosters a new way of living, emphasizing openness and connection with the outdoors.",
     "orderNow": "Order Now",
@@ -442,11 +461,12 @@
     "naturalLightTitle": "Natural Light:",
     "naturalLightDesc": "Large glass panels maximize natural light, enhancing the indoor environment.",
     "aestheticAppealTitle": "Aesthetic Appeal:",
-    "aestheticAppealDesc": "Modern and sleek, sliding doors enhance the visual appeal of any space."
+    "aestheticAppealDesc": "Modern and sleek, sliding doors enhance the visual appeal of any space.",
+    "title": "Sliding glass doors and balcony glazing"
   },
   "aboutPage": {
     "heroTitle": "WHO WE ARE",
-    "heroDesc1": "Based in the UK, ArtDeco Outdoor specializes in high-quality exterior solutions designed for modern living.",
+    "heroDesc1": "ArtDeco Outdoor designs pergolas and glazing systems for homes, restaurants and hotels.",
     "heroDesc2": "Our commitment to innovation and excellence has made us a trusted partner for architects and homeowners worldwide.",
     "heroDesc3": "We deliver cutting-edge outdoor systems that transform spaces and enhance quality of life.",
     "heroDesc4": "With decades of expertise, we continue to set industry standards for performance and design.",

@@ -190,7 +190,7 @@ const t = useTranslations(locale);
 			galleryHtml += p.gallery
 				.map(
 					(img, idx) => `
-				<img src="${img}" onclick="openFsImg(${idx})" loading="lazy">
+				<img src="${img}" alt="ArtDeco — ${idx + 1}" onclick="openFsImg(${idx})" loading="lazy">
 			`,
 				)
 				.join("");

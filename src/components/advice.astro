@@ -6,6 +6,7 @@ const [, ,q,a]=item[lang];
 const related=[[6,1],[0,10],[9,11],[7,5],[8,11],[3,8],[0,1],[3,8],[4,5],[2,10],[6,11],[2,4]][catalog.findIndex(p=>p.slug===item.slug)];
 ---
 <section class="ad-advice">
+{lang==="en" && <p>Design a pergola kit · <a href="/en-us/">United States</a> · <a href="/en-ca/">Canada</a></p>}
 <h2>{q}</h2><p>{a}</p>
 <h2>{['Qiymət təklifi necə alınır?','How do I get a quote?','Как получить расчёт стоимости?'][i]}</h2>
 <p>{['Məkanın enini, hündürlüyünü və ya damın dərinliyini, ünvanı və bir fotoşəkli göndərin. Qiymət ölçüdən, materialdan, mexanizmdən və quraşdırma şəraitindən asılıdır.','Send the width, height or roof projection, location and a photo. Pricing depends on dimensions, materials, hardware and installation access.','Пришлите ширину, высоту или вылет крыши, адрес и фото. Цена зависит от размеров, материалов, механизма и условий монтажа.'][i]}</p>

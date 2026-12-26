@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const read=p=>fs.readFileSync(p,'utf8'),site='https://artdecopergola.com';
 const urls=[...read('dist/sitemap.xml').matchAll(/<loc>([^<]+)/g)].map(x=>x[1]);
-assert.equal(new Set(urls).size,57);
+assert.equal(new Set(urls).size,66);
 const titles=new Set(),descs=new Set(),errors=[];
 for(const url of urls){
  const path=url.slice(site.length),html=read('dist'+path+'index.html');
@@ -13,7 +13,7 @@ for(const url of urls){
  const title=html.match(/<title>([^<]+)/)?.[1],desc=html.match(/name="description" content="([^"]+)/)?.[1];
  check(title&&!titles.has(title),'title');titles.add(title);
  check(desc&&!descs.has(desc),'description');descs.add(desc);
- for(const l of ['en','az','ru','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en':l)+path.slice(3)+'"'),'alternate '+l);
+ if(/^\/(en-us|en-ca|fr-ca)\//.test(path)){for(const l of ['en-US','en-CA','fr-CA','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en-us':l.toLowerCase())+path.slice(6)+'"'),'alternate '+l)}else for(const l of ['en','az','ru','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en':l)+path.slice(3)+'"'),'alternate '+l);
  const graph=html.match(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/s)?.[1];
  check(graph&&JSON.parse(graph)['@graph'].length>=2,'schema');
  const image=html.match(/property="og:image" content="([^"]+)/)?.[1];

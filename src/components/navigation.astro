@@ -83,7 +83,7 @@ const getLocalePath = (lang: Locale): string => {
                 <div class="lang-menu" id="desktopLangMenu">
                     <a href={getLocalePath('az')} class={locale === 'az' ? 'lang-option active' : 'lang-option'}>AZ</a>
                     <a href={getLocalePath('ru')} class={locale === 'ru' ? 'lang-option active' : 'lang-option'}>RU</a>
-                    <a href={getLocalePath('en')} class={locale === 'en' ? 'lang-option active' : 'lang-option'}>EN</a>
+                    <a href={getLocalePath('en')} class={locale === 'en' ? 'lang-option active' : 'lang-option'}>EN</a><a class="lang-option" href="/en-us/">EN-US</a><a class="lang-option" href="/en-ca/">EN-CA</a><a class="lang-option" href="/fr-ca/">FR-CA</a>
                 </div>
             </div>
         </div>
@@ -98,7 +98,7 @@ const getLocalePath = (lang: Locale): string => {
                 <div class="mobile-lang-dropdown" id="mobileLangDropdown">
                     <a href={getLocalePath('az')} class={locale === 'az' ? 'mobile-lang-opt active' : 'mobile-lang-opt'}>AZ</a>
                     <a href={getLocalePath('ru')} class={locale === 'ru' ? 'mobile-lang-opt active' : 'mobile-lang-opt'}>RU</a>
-                    <a href={getLocalePath('en')} class={locale === 'en' ? 'mobile-lang-opt active' : 'mobile-lang-opt'}>EN</a>
+                    <a href={getLocalePath('en')} class={locale === 'en' ? 'mobile-lang-opt active' : 'mobile-lang-opt'}>EN</a><a class="mobile-lang-opt" href="/en-us/">EN-US</a><a class="mobile-lang-opt" href="/en-ca/">EN-CA</a><a class="mobile-lang-opt" href="/fr-ca/">FR-CA</a>
                 </div>
             </div>
 

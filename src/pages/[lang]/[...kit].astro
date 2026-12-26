@@ -1,0 +1,89 @@
+---
+import {markets,models,colors} from '../../shop/catalog.js';
+import '../../shop/store.css';
+export function getStaticPaths(){
+ return Object.keys(markets).flatMap(lang=>[undefined,...models.map(m=>m.slug)].map(kit=>({params:{lang,kit}})))
+}
+const {lang,kit}=Astro.params;
+const market=markets[lang],fr=lang==='fr-ca',us=lang==='en-us',t=(a,b)=>fr?b:a;
+const base='/'+lang+'/', site='https://artdecopergola.com', model=models.find(m=>m.slug===kit), sel=model||models[0];
+const info=m=>m[fr?'fr':'en'];
+const name=info(sel)[0], title=(model?name:t('Custom pergola kits','Pergolas sur mesure'))+' | '+market.country+' · ArtDeco Outdoor';
+const desc=model?info(sel)[1]+t(" Estimate in "+market.currency+" for "+market.country+"."," Estimation en dollars canadiens."):t('Design a louvered or retractable pergola for your patio in '+market.country+'. Compare finishes, estimate your kit and request freight to your '+(us?'ZIP':'postal')+' code.','Configurez votre pergola sur mesure au Canada. Comparez les lames et la toile, estimez le prix en dollars canadiens et demandez le tarif de livraison.');
+const url=site+base+(kit?kit+'/':'');
+const photo=m=>'/images/products/'+m.photo+'.webp';
+const product=m=>({'@type':'Product',name:info(m)[0],description:info(m)[1],image:site+photo(m),brand:{'@type':'Brand',name:'ArtDeco Outdoor'},url:site+base+m.slug+'/'});
+const graph=[{'@type':'WebPage',url,name:title,inLanguage:market.lang,description:desc},model?product(model):{'@type':'ItemList',itemListElement:models.map((m,i)=>({'@type':'ListItem',position:i+1,item:product(m)}))}];
+const steps=[
+ [t('Measure your space','Mesurez votre espace'),t('Note the width, projection and clear height. Mark doors, steps and overhead obstructions on a sketch.','Notez la largeur, la profondeur et la hauteur libre. Indiquez les portes, marches et obstacles sur un croquis.')],
+ [t('Review the plan','Validez le plan'),t('Request a drawing, packing list and freight quote. Confirm site requirements and who will handle installation before approving production.','Demandez le plan, le colisage et le devis de transport. Confirmez les exigences du site et le choix de l’installateur avant la fabrication.')],
+ [t('Plan delivery','Organisez la livraison'),t('Arrange access for long crates, unloading equipment and a dry storage area. Ask for the model-specific assembly guide before choosing self-installation.','Prévoyez un accès pour les caisses longues, du matériel de déchargement et un espace sec. Demandez le guide du modèle avant de choisir le montage autonome.')]
+];
+---
+<!doctype html>
+<html lang={market.lang}>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title><meta name="description" content={desc}/><link rel="canonical" href={url}/>
+{Object.entries(markets).map(([k,v])=><link rel="alternate" hreflang={v.lang} href={site+'/'+k+'/'+(kit?kit+'/':'')}/>)}
+<link rel="alternate" hreflang="x-default" href={site+'/en-us/'+(kit?kit+'/':'')}/>
+<meta property="og:image" content={site+photo(sel)}/><meta property="og:title" content={title}/><meta property="og:description" content={desc}/><meta property="og:url" content={url}/><link rel="icon" href="/favicon.svg"/>
+<script is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph})}/>
+</head>
+<body data-market={lang}>
+<header><a href={base}><img src="/images/logos/artdeco-logo-dark.svg" alt="ArtDeco Outdoor" width="150" height="38"/></a>
+<nav><a href={base+'#collection'}>{t('Pergolas','Pergolas')}</a><a href="#guide">{t('Planning guide','Guide de projet')}</a><a href="#delivery">{t('Delivery','Livraison')}</a></nav>
+<details class="region"><summary>{market.label} ﹀</summary><div>{Object.entries(markets).map(([k,v])=><a href={'/'+k+'/'+(kit?kit+'/':'')}>{v.country} · {v.lang}</a>)}<a href="/en/">International</a><a href="/az/">Azərbaycan</a><a href="/ru/">Русский</a></div></details>
+<a href="#design" class="btn small">{t('Design yours','Configurer')} ↗</a></header>
+<main>
+<section class="hero"><div class="copy">
+<label class="tag">ArtDeco Outdoor &nbsp; / &nbsp; {market.country}</label>
+<h1>{model?name:<>{t('More sky.','Plus de ciel.')}<br/><em>{t('More shade.','Plus d’ombre.')}</em></>}</h1>
+<p>{model?info(sel)[1]:t('Custom pergolas for long lunches and late evenings. Choose your roof, size and finish, then preview your price in '+market.currency+'.','Une pergola sur mesure pour les repas en plein air. Choisissez le toit, les dimensions et la finition pour obtenir une estimation en dollars canadiens.')}</p>
+<a class="btn" href="#design">{t('Build your pergola','Créer ma pergola')} <span>↗</span></a>
+<a class="quiet" href={model?'#guide':'#collection'}>{model?t('Planning guide','Guide de projet'):t('Explore the collection','Voir la collection')} ↓</a>
+</div><figure><img class="lead" fetchpriority="high" src={photo(sel)} alt={name} width="1024" height="820"/>
+<figcaption><a id="caption" href={base+sel.slug+'/'}>{name} ↗</a>{!model&&<div><button type="button" id="prev" aria-label={t('Previous','Précédent')}>←</button><button type="button" id="next" aria-label={t('Next','Suivant')}>→</button></div>}</figcaption></figure></section>
+{!model&&<section id="collection" class="block"><div class="heading"><div><div class="tag">01 &nbsp; / &nbsp; {t('Collection','Collection')}</div><h2>{t('Find your kind of shade.','À chacun son ombre.')}</h2></div><a class="quiet" href="/en/products/">{t('All outdoor systems','Tous les systèmes (EN)')} ↗</a></div>
+<div class="pair">{models.map((m,i)=><article><a href={base+m.slug+'/'}><img src={i?photo(m):'/images/hero/retractable-louvered-roof-header.webp'} loading="lazy" alt={info(m)[0]}/><h3>{info(m)[0]} <span>↗</span></h3></a><p>{info(m)[1]}</p></article>)}</div></section>}
+<section id="design" class="block">
+<div class="tag">{model?'01':'02'} &nbsp; / &nbsp; {t('Configurator','Configurateur')} · {market.currency}</div><h2>{t('Make it yours.','À votre mesure.')}</h2>
+<div class="pair config"><div class="preview">
+<img id="render" src={'/images/products/'+sel.render+'/RAL7016.webp'} alt={name} loading="lazy"/>
+<p id="spec"></p><small>{t('Finish preview only. Dimensions are shown in the summary.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
+</div>
+<form id="order">
+<label>{t('Roof system','Type de toit')}<select name="model">{models.map(m=><option value={m.slug} selected={sel===m}>{info(m)[0]}</option>)}</select></label>
+<div class="fields"><label>{t('Width','Largeur')}<input name="width" type="number" required step="any" value="12"/></label><label>{t('Projection','Profondeur')}<input name="depth" type="number" required step="any" value="10"/></label><label>{t('Units','Unités')}<select name="unit"><option value="ft">{t('ft','pi')}</option><option value="m">m</option></select></label></div>
+<small id="limits"></small>
+<fieldset><legend>{t('Frame finish','Finition')} · <span id="finish"></span></legend>
+{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]} style={'background:'+c[0]}/></label>)}</fieldset>
+<label class="line"><input type="checkbox" name="light"/>{t('Integrated LED lighting','Éclairage DEL intégré')}</label>
+<div class="estimate"><div>{t('Sample price','Prix indicatif')} <b id="total" aria-live="polite"></b></div>
+<small id="breakdown"></small>
+<p>{t('Example rates only. Freight, unloading, import charges, taxes and installation are excluded. A written quote is required.','Tarifs fictifs. Transport, déchargement, importation, taxes et installation en sus. Devis écrit requis.')}</p></div>
+<button id="advance" type="button" class="btn">{t('Request an order review','Demander un devis')} →</button>
+<div id="checkout" hidden>
+<h3>{t('Delivery details','Livraison')}</h3>
+<p>{t('Door delivery + unloading: quoted separately before payment. No freight fee is included above.','Livraison à domicile et déchargement : devis distinct avant paiement. Transport non compris.')}</p><p id="demo" hidden>{t('Preview only. Use sample details. Nothing will be sent to ArtDeco.','Simulation. Utilisez des données fictives. Aucune demande ne sera transmise à ArtDeco.')}</p>
+<label>{us?'City and state':t('City and province','Ville et province')}<input required name="town" maxlength="85" autocomplete="address-level2"/></label>
+<label>{us?'ZIP code':t('Postal code','Code postal')}<input required name="postal" autocomplete="postal-code" maxlength="10" placeholder={us?'10001':'M5V 2T6'} pattern={us?'[0-9]{5}(-[0-9]{4})?':'[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]'}/></label>
+<label>{t('Delivery location','Lieu de livraison')}<select name="site"><option value="home">{t('Residential address','Domicile')}</option><option value="business">{t('Commercial address','Adresse commerciale')}</option></select></label>
+<label>{t('Equipment to unload long crates?','Matériel pour décharger les caisses longues ?')}<select name="unload"><option value="unknown">{t('Not sure','À confirmer')}</option><option value="yes">{t('Available','Disponible')}</option><option value="no">{t('Need assistance','Besoin d’aide')}</option></select></label>
+<label>{t('Full name','Nom complet')}<input name="name" autocomplete="name" required maxlength="80" minlength="2"/></label>
+<label>{t('Email address','Courriel')}<input name="email" type="email" required maxlength="160" autocomplete="email"/></label>
+<input hidden name="website" tabindex="-1" autocomplete="off"/>
+<label class="line"><input required type="checkbox" name="consent"/>{t('ArtDeco may use these details to prepare my quote and contact me. No purchase or payment.','ArtDeco peut utiliser ces renseignements pour préparer le devis et me contacter. Aucun achat ni paiement.')}</label>
+<button class="btn" id="send" type="submit">{t('Send order request','Envoyer ma demande')} ↗</button>
+</div>
+<p id="result" role="status" tabindex="-1"></p>
+<button class="quiet" type="button" id="print">{t('Print / save as PDF','Imprimer / enregistrer en PDF')}</button>
+</form></div></section>
+<section id="guide" class="block"><div class="tag">{model?'02':'03'} &nbsp; / &nbsp; {t('Planning guide','Guide de projet')}</div><h2>{t('Before you build.','Avant le montage.')}</h2>
+{model&&<p>{info(sel)[2]}</p>}
+<div class="steps">{steps.map(([a,b],i)=><article><span>0{i+1}</span><h3>{a}</h3><p>{b}</p></article>)}</div>
+<div id="delivery"><h3>{us?'How much is delivery to the':t('How much is delivery to','Livraison au')} {market.country}?</h3>
+<p>{t('Send your '+(us?'ZIP':'postal')+' code and unloading options. We need packed dimensions, weight and carrier approval for long pieces before quoting freight. Ask for separate costs for delivery, customs and unloading, and confirm who is importing the kit before you order.','Indiquez le code postal et le matériel de déchargement. Le tarif dépend du poids, des dimensions emballées et de l’acceptation des pièces longues. Confirmez les frais de livraison, de douane et de déchargement ainsi que l’identité de l’importateur avant la commande.')}</p>
+<a href="#design" class="quiet">{t('Configure a kit','Configurer une pergola')} ↑</a></div></section>
+</main><footer>© ArtDeco Outdoor <a href="/en/contact/">{t('Contact us','Nous joindre (EN)')} ↗</a><a href="/en/products/">{t('Full catalog','Catalogue (EN)')} ↗</a></footer>
+<script>import '../../shop/store.js';</script></body></html>
+

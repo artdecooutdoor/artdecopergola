@@ -1,4 +1,4 @@
-import {markets,models,colors,estimate,fx} from './catalog.js';
+import {markets,models,colors,estimate} from './catalog.js';
 const $=id=>document.getElementById(id), market=document.body.dataset.market, region=markets[market], fr=market==='fr-ca', t=(a,b)=>fr?b:a;
 const form=$('order'), fields=form.elements, money=n=>new Intl.NumberFormat(region.lang,{style:'currency',currency:region.currency,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
 const demo=!['artdecopergola.com','www.artdecopergola.com'].includes(location.hostname);
@@ -33,11 +33,12 @@ function update(){
  const bio=p.model===models[0].slug;
  $('priceLabel').textContent=bio?t('Estimated price','Estimation'):t('Sample price','Prix fictif');
  $('eta').hidden=!bio;
- $('terms').textContent=bio?t('Below 15 m²: USD 600/m². From 15 m²: USD 500/m².','Moins de 15 m² : 600 USD/m². Dès 15 m² : 500 USD/m².')+(p.light?t(' LED quoted separately.',' Éclairage sur devis.'):'')+(region.currency==='CAD'?t(' CAD estimate at ',' Conversion indicative à ')+fx+' CAD/USD · 2026-12-24.':''):t('Sample rates only.','Tarifs fictifs.');
+ $('terms').textContent=bio?t('Motorized tilting roof. Crating included.','Toit motorisé à lames orientables. Emballage inclus.')+(p.light?t(' LED quoted separately.',' Éclairage sur devis.'):''):t('Sample rates only.','Tarifs fictifs.');
+
  if(!cost)$('breakdown').textContent=t('Check your dimensions','Vérifiez les dimensions');
  else if(bio){
  const fmt=x=>x.toLocaleString(region.lang,{maximumFractionDigits:2});
- $('breakdown').textContent=Number(cost.area.toFixed(8))+' m² × '+cost.rate+' USD = '+fmt(cost.subtotal)+' USD'+(cost.extra?t(' + crating ',' + caisse ')+fmt(cost.crate)+' USD':t(' · Crating included',' · Caisse comprise'))+(region.currency==='CAD'?' · '+fmt(cost.usd)+' USD':'');
+ $('breakdown').textContent=cost.area.toLocaleString(region.lang,{maximumFractionDigits:4})+' m² · ≈ '+money(cost.rate)+'/m²';
  }else $('breakdown').textContent=t('Kit ','Structure ')+money(cost.frame)+(p.light?' + LED '+money(cost.lighting):'');
  $('advance').disabled=$('send').disabled=!cost;
 }

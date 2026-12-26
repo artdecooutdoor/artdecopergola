@@ -23,10 +23,11 @@ export function estimate(p){
  const area=Number((p.width*p.depth*(metric?1:0.3048**2)).toFixed(8));
  const round=n=>Math.round(n*100)/100;
  if(index===0){
-  const rate=area>=15?500:600;
-  const crate=round(area*40), subtotal=round(area*rate), extra=true;
-  const usd=round(subtotal+(extra?crate:0));
-  return {currency,area,rate,subtotal,crate,extra,usd,total:currency==='CAD'?round(usd*fx):usd};
+  // Motorized tilting kit only. Scale from nominal 13 x 13 ft; freight excluded.
+  const benchmark=currency==='CAD'?12990:8600;
+  const unitPrice=benchmark*0.80/(13*13*0.3048**2);
+  const total=round(area*unitPrice);
+  return {currency,area,rate:round(unitPrice),total};
  }
  const ft=area/0.3048**2;
  const frame=currency==='CAD'?Math.round(1230+49*ft):Math.round(900+36*ft);

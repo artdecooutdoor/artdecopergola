@@ -14,3 +14,10 @@ h1,h2,h3{font:400 clamp(44px,5.9vw,110px)/1 Georgia,serif;letter-spacing:-.052em
 @media print{nav,.region,.btn,.hero,#collection,#checkout,#print,footer,.quiet{display:none!important}.pair,.steps{display:block}.preview{position:static}.preview img{height:170px}.block{padding:10px}#guide{break-before:page}h2{font-size:28px}body{font-size:12px}}
 
 #eta{font-weight:bold;font-size:15px;color:#244c3a}#breakdown{display:block;margin-top:8px}#terms{margin-bottom:6px}
+/* Popular dimensions and order review */
+.sizes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+.sizes button[data-size]{border:1px solid #b9c7ba;border-radius:24px;padding:8px 12px;font-size:13px}
+.sizes button[data-size][aria-pressed=true]{color:#fff;background:#18392f;border-color:#18392f}
+.plan{margin:22px 0;padding:20px;border-radius:14px;background:white;overflow-wrap:anywhere}
+.plan h3{margin:0}.plan strong{display:block;padding-top:12px;border-top:1px solid #dae1d9}
+.plan select{white-space:normal}

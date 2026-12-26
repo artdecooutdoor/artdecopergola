@@ -1,0 +1,41 @@
+---
+import {markets} from '../../shop/catalog.js';
+import '../../shop/store.css';
+import '../../shop/premium.css';
+export function getStaticPaths(){return Object.keys(markets).map(lang=>({params:{lang}}))}
+const {lang}=Astro.params,base='/'+lang+'/',market=markets[lang];
+const t=(en,fr)=>lang==='fr-ca'?fr:en;
+---
+<!doctype html>
+<html lang={market.lang}>
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
+<title>{t('My orders','Mes commandes')} | ArtDeco Outdoor</title>
+</head>
+<body data-market={lang} class="portal">
+<header><a href={base}><img src="/images/logos/artdeco-logo-dark.svg" alt="ArtDeco Outdoor" width="150" height="38"/></a>
+<a class="quiet" href={base}>← {t('Store','Boutique')}</a>
+<button id="logout" hidden>{t('Sign out','Déconnexion')}</button></header>
+<main>
+<div class="tag">ArtDeco Outdoor &nbsp; / &nbsp; {market.country}</div>
+<h1>{t('My orders','Mes commandes')}</h1>
+<p id="status" role="status"></p>
+<section id="login" hidden>
+<form id="signin">
+<h2>{t('Welcome back','Bon retour')}</h2>
+<p>{t('Enter the email you used for your quote. Your private sign-in link works once and expires in 15 minutes.','Utilisez le courriel de votre devis. Le lien personnel est valable 15 minutes pour une seule connexion.')}</p>
+<label>{t('Email address','Courriel')}<input name="email" type="email" required autocomplete="email" maxlength="160"/></label>
+<button class="btn">{t('Email me a link','Recevoir le lien')} →</button>
+</form>
+<img src="/images/hero/retractable-louvered-roof-header.webp" alt=""/>
+</section>
+<button id="verify" class="btn" hidden>{t('Open my orders','Accéder à mes commandes')} →</button>
+<section id="workspace" hidden>
+<aside><div id="orders"></div><a class="quiet" href={base+'#design'}>+ {t('New project','Nouveau projet')}</a></aside>
+<div id="detail" aria-live="polite"></div>
+</section>
+<p><a class="quiet" href="/en/contact/">{t('Contact ArtDeco','Contacter ArtDeco')}</a></p>
+</main>
+<script>import '../../shop/account.js';</script>
+</body></html>

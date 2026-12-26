@@ -2,6 +2,13 @@
   "name": "artdecopergola",
   "compatibility_date": "2025-01-28",
   "compatibility_flags": ["nodejs_compat"],
-  "pages_build_output_dir": "dist"
+  "pages_build_output_dir": "dist",
+  "env": {
+    "production": {
+      "d1_databases": [
+        { "binding": "ORDERS", "database_name": "artdeco-orders", "database_id": "3d616420-f2a0-4bc1-ad5a-bd0b483ec976" }
+      ]
+    }
+  }
 }
 

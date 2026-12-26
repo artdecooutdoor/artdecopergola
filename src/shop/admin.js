@@ -1,0 +1,108 @@
+const $=id=>document.getElementById(id);
+const stages={review:'Sorğu alındı',quoted:'Təklif hazırdır',approved:'Plan təsdiqləndi',building:'İstehsalda',shipped:'Göndərildi',delivered:'Təhvil verildi',cancelled:'Ləğv edildi'};
+const mail={sent:'Resend qəbul etdi',failed:'Göndəriş uğursuz oldu',pending:'Növbədə',sending:'Göndərilir',demo:'Sınaq'};
+const demo=!['artdecopergola.com','www.artdecopergola.com'].includes(location.hostname);
+const notice=text=>$('notice').textContent=text;
+const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text??'';return node};
+const stage=o=>o.events.at(-1)?.stage||'review';
+const pending=e=>['pending','failed'].includes(e.state)||(e.state==='sending'&&e.updated*1000<Date.now()-120000);
+const date=n=>new Date(n*1000).toLocaleString('az-AZ');
+const form=$('edit'),fields=form.elements;
+let orders=[],selected='',busy=false;
+for(const [k,v] of Object.entries(stages)){
+ fields.stage.add(new Option(v,k));$('filter').add(new Option(v,k));
+}
+const token=new URLSearchParams(location.hash.slice(1)).get('access');
+if(token)history.replaceState(null,'',location.pathname);
+async function api(data){
+ const res=await fetch('/api/admin',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});
+ if(!res.ok)throw res.status;
+ return res.json();
+}
+async function run(fn){
+ if(busy)return;
+ busy=true;notice('');
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{await fn()}catch(err){
+  if(err===401){$('login').hidden=false;$('verify').hidden=$('app').hidden=$('logout').hidden=true;orders=[];selected='';$('facts').replaceChildren();$('list').replaceChildren();$('events').replaceChildren();form.reset()}
+  notice(err===401?'Giriş vaxtı bitib. Yeni keçid istəyin.':err===409?'Məlumat yenilənib və ya dəyişiklik yoxdur. Siyahını yeniləyin.':err===422?'Mərhələni, tarixi və qeyd mətnini yoxlayın.':'Əməliyyat təsdiqlənmədi. Yenidən cəhd etməzdən əvvəl siyahını yeniləyin.');
+ }finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function showList(){
+ const q=$('query').value.toLowerCase().trim(),filter=$('filter').value;
+ const matches=orders.filter(o=>(!filter||stage(o)===filter||(filter==='problem'&&o.events.some(pending)))&&[o.ref,o.email,o.details.name,o.details.town,o.details.postal].join(' ').toLowerCase().includes(q));
+ if(!matches.some(o=>o.ref===selected))selected=matches[0]?.ref;
+ $('list').replaceChildren();$('detail').hidden=!matches.length;
+ if(!matches.length)$('list').textContent='Sifariş tapılmadı.';
+ for(const o of matches){
+  const b=el('button');
+  b.append(el('small',o.ref+' · '+o.details.market.toUpperCase()),el('strong',o.details.name||o.email),el('span',stages[stage(o)]+(o.events.some(pending)?' · Bildiriş gözləyir':'')));
+  b.setAttribute('aria-current',String(selected===o.ref));
+  b.onclick=()=>{if(busy)return;selected=o.ref;notice('');showList();if(innerWidth<760)$('detail').scrollIntoView()};
+  $('list').append(b);
+  if(selected===o.ref)details(o);
+ }
+}
+function details(o){
+ const d=o.details;
+ $('ref').textContent=o.ref;$('stage').textContent=stages[stage(o)];
+ $('facts').replaceChildren();
+ for(const [k,v] of Object.entries({'Müştəri':d.name,'E-poçt':o.email,'Bazar':d.market,'Ünvan':[d.town,d.postal].join(' '),'Sistem':d.model,'Ölçü':d.width+' × '+d.depth+' '+d.unit,'Rəng və işıq':'RAL '+d.color+(d.light?' + LED':''),'Dəstin təxmini qiyməti':d.total?d.total+' '+d.currency:'Sorğu ilə','Ödəniş seçimi':d.plan==='split'?'50% + 50%':d.plan==='full'?'100%':'—','Montaj':d.install,'Çatdırılma yeri':d.site,'Boşaltma avadanlığı':d.unload,'Kampaniya':d.attribution?.join(' · ')})){
+  if(!v)continue;
+  const item=el('div');item.append(el('dt',k),el('dd',v));$('facts').append(item);
+ }
+ form.reset();fields.stage.value=stage(o);
+ for(const k of ['carrier','tracking','eta'])fields[k].value=o.events.findLast(e=>e.stage==='shipped'&&e[k])?.[k]||'';
+ fields.stage.onchange();
+ $('language').textContent='Müştəriyə qeyd ('+(d.market==='fr-ca'?'fransızca':'ingiliscə')+')';
+ $('events').replaceChildren();
+ for(const e of [...o.events].reverse()){
+  const line=el('div');line.className='event';
+  line.append(el('strong',stages[e.stage]),el('small',date(e.created)+' · '+(mail[e.state]||'Əvvəlki qeyd')));
+  line.append(el('p',[e.note,e.carrier,e.tracking,e.eta].filter(Boolean).join(' · ')));
+  if(pending(e)){
+   const b=el('button','Bildirişi yenidən göndər');b.className='warn';
+   b.onclick=()=>{if(confirm(o.email+' ünvanına bu status barədə məktub göndərilsin?'))run(()=>save(o,{action:'retry',ref:o.ref,seq:e.seq}))};
+   line.append(b);
+  }
+  $('events').append(line);
+ }
+ $('events').append(el('small','Sorğu alındı · '+date(o.created)));
+}
+fields.stage.onchange=()=>$('ship').hidden=fields.stage.value!=='shipped';
+async function refresh(){
+ if(!demo)orders=(await api()).orders;
+ $('app').hidden=true;$('login').hidden=$('verify').hidden=true;
+ $('logout').hidden=demo;$('app').hidden=false;$('stats').replaceChildren();
+ for(const [name,value] of [['Cəmi',orders.length],['Yeni sorğu',orders.filter(o=>stage(o)==='review').length],['İstehsalda',orders.filter(o=>stage(o)==='building').length],['Yoldadır',orders.filter(o=>stage(o)==='shipped').length],['Gözləyən bildiriş',orders.flatMap(o=>o.events).filter(pending).length]]){
+  const item=el('div',name);item.append(el('strong',value));$('stats').append(item);
+ }
+ showList();
+}
+async function save(o,p){
+ let state='demo';
+ if(demo)o.events.push({...p,seq:o.events.length+1,created:Math.floor(Date.now()/1000),state});
+ else state=(await api(p)).state;
+ $('filter').value='';selected=o.ref;await refresh();
+ notice(state==='demo'?'Sınaq statusu dəyişdi. Məktub göndərilmədi.':state==='sent'?'Status saxlanıldı. Resend məktubu qəbul etdi.':state==='failed'?'Status saxlanıldı. Məktub göndərilmədi. Tarixçədən yenidən göndərin.':'Bildiriş vəziyyəti yeniləndi.');
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const o=orders.find(x=>x.ref===selected);
+ const p={action:'update',ref:selected,seq:o.events.at(-1)?.seq||0,stage:fields.stage.value,note:fields.note.value.trim().replace(/\s+/g,' ')};
+ if(p.stage==='shipped')for(const k of ['carrier','tracking','eta'])p[k]=fields[k].value.trim();
+ if(stage(o)===p.stage&&(!o.events.length||['note','carrier','tracking','eta'].every(k=>(p[k]||'')===(o.events.at(-1)[k]||''))))return notice('Dəyişiklik yoxdur.');
+ if(demo||confirm(o.ref+' · '+stages[p.stage]+'\n'+o.email+' ünvanına bildiriş göndərilsin?'))run(()=>save(o,p));
+};
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{await api({action:'login',email:e.target.elements.email.value});notice('İcazəli ünvandırsa, giriş keçidi poçtunuza göndəriləcək. Spam qovluğunu da yoxlayın.')})};
+$('verify').onclick=()=>run(async()=>{await api({action:'verify',token});await refresh()});
+$('logout').onclick=()=>run(async()=>{await api({action:'logout'});location.replace(location.pathname)});
+$('query').oninput=$('filter').onchange=()=>{if(!busy)showList()};
+$('refresh').onclick=()=>run(refresh);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(demo){
+ $('demo').hidden=false;
+ orders=['Toronto','Seattle','Montréal'].map((town,i)=>({ref:'AD-DEMO-00'+(i+1),email:'demo'+i+'@example.com',created:Math.floor(Date.now()/1000)-86400,details:{name:'Demo '+(i+1),market:['en-ca','en-us','fr-ca'][i],town,postal:'',model:'louvered-pergola',width:13,depth:13,unit:'ft',color:'7016',light:true,plan:'split'},events:i?[{seq:1,stage:i===1?'building':'shipped',created:Math.floor(Date.now()/1000),state:'demo'}]:[]}));
+ refresh();
+}else if(token)$('verify').hidden=false;
+else run(refresh);

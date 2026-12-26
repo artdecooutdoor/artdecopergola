@@ -12,20 +12,23 @@ let orders=[],selected='',busy=false;
 for(const [k,v] of Object.entries(stages)){
  fields.stage.add(new Option(v,k));$('filter').add(new Option(v,k));
 }
-const token=new URLSearchParams(location.hash.slice(1)).get('access');
+let token=new URLSearchParams(location.hash.slice(1)).get('access');
 if(token)history.replaceState(null,'',location.pathname);
+window.addEventListener('hashchange',()=>{
+ if(new URLSearchParams(location.hash.slice(1)).has('access'))location.reload();
+});
 async function api(data){
- const res=await fetch('/api/admin',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});
+ const res=await fetch('/api/admin',{credentials:'same-origin',cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
  if(!res.ok)throw res.status;
  return res.json();
 }
-async function run(fn){
+async function run(fn,unauthorized='Giriş vaxtı bitib. Yeni keçid istəyin.'){
  if(busy)return;
  busy=true;notice('');
  document.querySelectorAll('button').forEach(b=>b.disabled=true);
  try{await fn()}catch(err){
   if(err===401){$('login').hidden=false;$('verify').hidden=$('app').hidden=$('logout').hidden=true;orders=[];selected='';$('facts').replaceChildren();$('list').replaceChildren();$('events').replaceChildren();form.reset()}
-  notice(err===401?'Giriş vaxtı bitib. Yeni keçid istəyin.':err===409?'Məlumat yenilənib və ya dəyişiklik yoxdur. Siyahını yeniləyin.':err===422?'Mərhələni, tarixi və qeyd mətnini yoxlayın.':'Əməliyyat təsdiqlənmədi. Yenidən cəhd etməzdən əvvəl siyahını yeniləyin.');
+  notice(err===401?unauthorized:err===409?'Məlumat yenilənib və ya dəyişiklik yoxdur. Siyahını yeniləyin.':err===422?'Mərhələni, tarixi və qeyd mətnini yoxlayın.':'Əməliyyat təsdiqlənmədi. Yenidən cəhd etməzdən əvvəl siyahını yeniləyin.');
  }finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
 function showList(){
@@ -94,9 +97,32 @@ form.onsubmit=e=>{
  if(stage(o)===p.stage&&(!o.events.length||['note','carrier','tracking','eta'].every(k=>(p[k]||'')===(o.events.at(-1)[k]||''))))return notice('Dəyişiklik yoxdur.');
  if(demo||confirm(o.ref+' · '+stages[p.stage]+'\n'+o.email+' ünvanına bildiriş göndərilsin?'))run(()=>save(o,p));
 };
-$('login').onsubmit=e=>{e.preventDefault();run(async()=>{await api({action:'login',email:e.target.elements.email.value});notice('İcazəli ünvandırsa, giriş keçidi poçtunuza göndəriləcək. Spam qovluğunu da yoxlayın.')})};
-$('verify').onclick=()=>run(async()=>{await api({action:'verify',token});await refresh()});
-$('logout').onclick=()=>run(async()=>{await api({action:'logout'});location.replace(location.pathname)});
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{await api({action:'login',email:e.target.elements.email.value});notice('İcazəli ünvan üçün son məktubdakı keçidi açın. Keçid 10 dəqiqə ərzində bir dəfə işləyir. Yeni məktub üçün 2 dəqiqə gözləyin.')})};
+const sync='BroadcastChannel' in window?new BroadcastChannel('artdeco-staff'):null;
+if(sync)sync.onmessage=event=>{
+ if(event.data==='logout')location.replace(location.pathname);
+ if(event.data==='login'&&!busy&&$('app').hidden)run(refresh,'');
+};
+$('verify').onclick=()=>run(async()=>{
+ let accepted=false;
+ try{await api({action:'verify',token});accepted=true}
+ catch(err){if(err!==401)throw err}
+ token=null;
+ // A second tab may already have redeemed the link. Only a valid server session grants access.
+ try{await refresh()}
+ catch(err){
+  if(err!==401||!accepted)throw err;
+  await new Promise(resolve=>setTimeout(resolve,450));
+  try{await refresh()}catch(retry){
+   if(retry!==401)throw retry;
+   $('verify').hidden=true;$('login').hidden=false;
+   notice('Keçid təsdiqləndi, amma sessiya açılmadı. Bu sayt üçün kukiləri yoxlayıb səhifəni yeniləyin.');
+   return;
+  }
+ }
+ sync?.postMessage('login');
+},'Keçid artıq istifadə olunub və ya vaxtı bitib. Yeni keçid istəyin.');
+$('logout').onclick=()=>run(async()=>{await api({action:'logout'});sync?.postMessage('logout');location.replace(location.pathname)});
 $('query').oninput=$('filter').onchange=()=>{if(!busy)showList()};
 $('refresh').onclick=()=>run(refresh);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -105,4 +131,4 @@ if(demo){
  orders=['Toronto','Seattle','Montréal'].map((town,i)=>({ref:'AD-DEMO-00'+(i+1),email:'demo'+i+'@example.com',created:Math.floor(Date.now()/1000)-86400,details:{name:'Demo '+(i+1),market:['en-ca','en-us','fr-ca'][i],town,postal:'',model:'louvered-pergola',width:13,depth:13,unit:'ft',color:'7016',light:true,plan:'split'},events:i?[{seq:1,stage:i===1?'building':'shipped',created:Math.floor(Date.now()/1000),state:'demo'}]:[]}));
  refresh();
 }else if(token)$('verify').hidden=false;
-else run(refresh);
+else run(refresh,'');

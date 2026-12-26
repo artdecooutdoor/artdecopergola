@@ -69,10 +69,10 @@ export async function onRequest({request,env}){
   }
   if(p.action==='verify'){
    if(typeof p.token!=='string'||!/^[a-f0-9-]{72}$/.test(p.token))return reply(401);
-   const valid=await sql("DELETE FROM kit_access WHERE token=? AND email=? AND kind='staff-link' AND expires>? RETURNING email",await hash(p.token),owner,now).first();
-   if(!valid)return reply(401);
    const token=key();
-   await sql("INSERT INTO kit_access VALUES(?,?,'staff',?)",await hash(token),owner,now+14400).run();
+   // Redeem and create the session in one statement so a write failure cannot consume the link.
+   const valid=await sql("UPDATE kit_access SET token=?,kind='staff',expires=? WHERE token=? AND email=? AND kind='staff-link' AND expires>? RETURNING email",await hash(token),now+14400,await hash(p.token),owner,now).first();
+   if(!valid)return reply(401);
    return reply(200,{},cookie(token,14400));
   }
   const token=request.headers.get('cookie')?.match(/(?:^|; *)__Host-adstaff=([a-f0-9-]{72})(?:;|$)/)?.[1];

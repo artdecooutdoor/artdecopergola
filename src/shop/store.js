@@ -1,6 +1,6 @@
-import {markets,models,colors,estimate} from './catalog.js';
+import {markets,models,colors,estimate,fx} from './catalog.js';
 const $=id=>document.getElementById(id), market=document.body.dataset.market, region=markets[market], fr=market==='fr-ca', t=(a,b)=>fr?b:a;
-const form=$('order'), fields=form.elements, money=n=>new Intl.NumberFormat(region.lang,{style:'currency',currency:region.currency,currencyDisplay:'code',maximumFractionDigits:0}).format(n);
+const form=$('order'), fields=form.elements, money=n=>new Intl.NumberFormat(region.lang,{style:'currency',currency:region.currency,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
 const demo=!['artdecopergola.com','www.artdecopergola.com'].includes(location.hostname);
 $('demo').hidden=!demo;
 if(demo)$('send').textContent=t('Test request · no order placed','Simuler sans commander');
@@ -12,13 +12,13 @@ for(const key of ['prev','next'])$(key)?.addEventListener('click',()=>{
  $('caption').textContent=img.alt+' ↗';$('caption').href='/'+market+'/'+m.slug+'/';
 });
 const read=()=>({...Object.fromEntries(new FormData(form)),market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,light:fields.light.checked,consent:fields.consent.checked});
-let unit='ft',id,locked=false;
+let unit=fields.unit.value,id,locked=false;
 function update(){
  if(locked)return;
  id=undefined;$('result').textContent='';
  const metric=fields.unit.value==='m';
  for(const el of [fields.width,fields.depth]){
- if(unit!==fields.unit.value&&el.value)el.value=Number((el.valueAsNumber*(metric?0.3048:1/0.3048)).toFixed(4));
+ if(unit!==fields.unit.value&&el.value)el.value=Number((el.valueAsNumber*(metric?0.3048:1/0.3048)).toFixed(9));
  el.min=metric?'1.8288':'6';el.max=metric?'7.3152':'24';
  }
  unit=fields.unit.value;
@@ -30,7 +30,15 @@ function update(){
  $('render').alt=label+' · '+$('finish').textContent;
  $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+' '+unit:'—')+' • RAL '+p.color;
  $('total').textContent=cost?money(cost.total):'—';
- $('breakdown').textContent=cost?t('Kit ','Structure ')+money(cost.frame)+(p.light?' + LED '+money(cost.lighting):''):t('Check your dimensions','Vérifiez les dimensions');
+ const bio=p.model===models[0].slug;
+ $('priceLabel').textContent=bio?t('Estimated price','Estimation'):t('Sample price','Prix fictif');
+ $('eta').hidden=!bio;
+ $('terms').textContent=bio?t('Below 15 m²: USD 600/m². From 15 m²: USD 500/m².','Moins de 15 m² : 600 USD/m². Dès 15 m² : 500 USD/m².')+(p.light?t(' LED quoted separately.',' Éclairage sur devis.'):'')+(region.currency==='CAD'?t(' CAD estimate at ',' Conversion indicative à ')+fx+' CAD/USD · 2026-12-24.':''):t('Sample rates only.','Tarifs fictifs.');
+ if(!cost)$('breakdown').textContent=t('Check your dimensions','Vérifiez les dimensions');
+ else if(bio){
+ const fmt=x=>x.toLocaleString(region.lang,{maximumFractionDigits:2});
+ $('breakdown').textContent=Number(cost.area.toFixed(8))+' m² × '+cost.rate+' USD = '+fmt(cost.subtotal)+' USD'+(cost.extra?t(' + crating ',' + caisse ')+fmt(cost.crate)+' USD':t(' · Crating included',' · Caisse comprise'))+(region.currency==='CAD'?' · '+fmt(cost.usd)+' USD':'');
+ }else $('breakdown').textContent=t('Kit ','Structure ')+money(cost.frame)+(p.light?' + LED '+money(cost.lighting):'');
  $('advance').disabled=$('send').disabled=!cost;
 }
 form.addEventListener('input',update);update();

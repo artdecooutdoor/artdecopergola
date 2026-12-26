@@ -12,17 +12,24 @@ export const models=[
  fr:['Pergola rétractable','Repliez la toile pour profiter du ciel ou déployez-la pour créer de l’ombre sur une terrasse attenante.','Mesurez la hauteur disponible sur le mur et indiquez les portes, fenêtres et débords de toit.']}
 ];
 export const colors={'7016':['#41484c','Anthracite','Anthracite'],'9016':['#faf9f5','White','Blanc'],'9005':['#171916','Black','Noir'],'1013':['#ddd3bc','Oyster','Ivoire']};
-// Illustrative rates only. Never use to bill, issue offers or collect payment.
-const samples={USD:[[1200,48,460],[900,36,390]],CAD:[[1640,65,630],[1230,49,530]]};
-export function estimate(p) {
+// Bank of Canada FXUSDCAD 2026-12-24. Reference only; confirm CAD before accepting an order.
+export const fx=1.4339;
+export function estimate(p){
  const index=models.findIndex(x=>x.slug===p.model);
  if(!Object.hasOwn(markets,p.market)||index<0||!Object.hasOwn(colors,p.color)||!['ft','m'].includes(p.unit)||typeof p.light!=='boolean')return null;
- const factor=p.unit==='m'?1/0.3048:1;
- if(![p.width,p.depth].every(x=>Number.isFinite(x)&&x*factor>=5.99&&x*factor<=24.01))return null;
+ const metric=p.unit==='m';
+ if(![p.width,p.depth].every(x=>Number.isFinite(x)&&x>=(metric?1.8288:6)&&x<=(metric?7.3152:24)))return null;
  const currency=markets[p.market].currency;
- const [base,rate,led]=samples[currency][index];
- const area=p.width*p.depth*factor*factor;
- const frame=Math.round(base+rate*area);
- return {currency,frame,lighting:p.light?led:0,total:frame+(p.light?led:0)};
+ const area=Number((p.width*p.depth*(metric?1:0.3048**2)).toFixed(8));
+ const round=n=>Math.round(n*100)/100;
+ if(index===0){
+  const rate=area>=15?500:600;
+  const crate=round(area*40), subtotal=round(area*rate), extra=true;
+  const usd=round(subtotal+(extra?crate:0));
+  return {currency,area,rate,subtotal,crate,extra,usd,total:currency==='CAD'?round(usd*fx):usd};
+ }
+ const ft=area/0.3048**2;
+ const frame=currency==='CAD'?Math.round(1230+49*ft):Math.round(900+36*ft);
+ const lighting=p.light?(currency==='CAD'?530:390):0;
+ return {currency,frame,lighting,total:frame+lighting};
 }
-

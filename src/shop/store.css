@@ -12,3 +12,5 @@ h1,h2,h3{font:400 clamp(44px,5.9vw,110px)/1 Georgia,serif;letter-spacing:-.052em
 @media(max-width:370px){header img{width:86px}.small{padding:9px}.region{font-size:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{nav,.region,.btn,.hero,#collection,#checkout,#print,footer,.quiet{display:none!important}.pair,.steps{display:block}.preview{position:static}.preview img{height:170px}.block{padding:10px}#guide{break-before:page}h2{font-size:28px}body{font-size:12px}}
+
+#eta{font-weight:bold;font-size:15px;color:#244c3a}#breakdown{display:block;margin-top:8px}#terms{margin-bottom:6px}

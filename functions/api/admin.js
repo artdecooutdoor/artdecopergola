@@ -1,3 +1,4 @@
+import {decode,encode,transition,steps} from '../../src/shop/workflow.js';
 import {finishLabel,ral} from '../../src/config/ral.js';
 const stages=['review','quoted','approved','building','shipped','delivered','cancelled'];
 const labels={
@@ -19,14 +20,17 @@ async function send(env,to,subject,text,id,html){
  if(!providerId)throw Error('Missing email ID');
  return providerId;
 }
-async function notify(sql,env,seq){
+export async function notify(sql,env,seq){
  const job=await sql("UPDATE kit_mail SET state='sending', attempts=attempts+1,updated=unixepoch() WHERE seq=? AND (state IN ('pending','failed') OR (state='sending' AND updated<unixepoch()-120)) RETURNING seq",seq).first();
  if(!job)return 'unchanged';
  const row=await sql('SELECT e.*,o.email,o.details FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE e.seq=?',seq).first();
- const {market,color}=JSON.parse(row.details),fr=market==='fr-ca',t=(en,f)=>fr?f:en;
- const stage=labels[fr?'fr':'en'][stages.indexOf(row.stage)];
- const finish=finishLabel(color,market);
+ Object.assign(row,decode(row));
+ const {market,color,items,currency}=JSON.parse(row.details),fr=market==='fr-ca',t=(en,f)=>fr?f:en;
+ const stage=row.job?steps[row.job.step][fr?1:0]:labels[fr?'fr':'en'][stages.indexOf(row.stage)];
+ const finish=items?items.map(x=>x.qty+' × '+finishLabel(x.color,market)).join(' · '):finishLabel(color,market);
  const text=[t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,finish,row.note,
+  row.job?.total&&t('Order total ','Total ')+currency+' '+(row.job.total/100).toFixed(2),
+  row.job?.version&&t('Drawing version ','Version du plan ')+row.job.version,
   row.carrier&&t('Carrier: ','Transporteur : ')+row.carrier,
   row.tracking&&t('Tracking number: ','Numéro de suivi : ')+row.tracking,
   row.eta&&t('Estimated arrival: ','Arrivée prévue : ')+row.eta,
@@ -91,22 +95,32 @@ export async function onRequest({request,env}){
    const {results}=await sql("SELECT ref,email,created,details FROM kit_orders WHERE created<=? ORDER BY created DESC,rowid DESC",now).all();
    const events=await sql('SELECT e.*,m.state,m.updated FROM kit_events e LEFT JOIN kit_mail m ON e.seq=m.seq WHERE e.created<=? ORDER BY e.seq',now).all();
    const index=new Map(results.map(o=>[o.ref,{...o,details:JSON.parse(o.details),events:[]}]));
-   for(const e of events.results)index.get(e.ref)?.events.push(e);
-   return reply(200,{orders:[...index.values()]});
+   for(const e of events.results)index.get(e.ref)?.events.push(decode(e));
+   return reply(200,{orders:[...index.values()],paymentEnabled:!!env.PAYMENT_HOSTS?.trim()});
   }
   if(!Number.isSafeInteger(p.seq)||p.seq<0||typeof p.ref!=='string'||!/^AD-[A-F0-9]{8}-[A-F0-9]{4}$/.test(p.ref))return reply(422);
   if(p.action==='retry'){
    if(!await sql('SELECT 1 FROM kit_events WHERE seq=? AND ref=?',p.seq,p.ref).first())return reply(404);
    return reply(200,{state:await notify(sql,env,p.seq)});
   }
-  if(p.action!=='update'||!stages.includes(p.stage))return reply(422);
+  if(p.action!=='update'||(!p.step&&!stages.includes(p.stage)))return reply(422);
   const fields=[p.note??'',p.carrier??'',p.tracking??'',p.eta??''];
   if(fields.some((x,i)=>typeof x!=='string'||x.length>[500,100,120,10][i]||/[\x00-\x1f\x7f]/.test(x)))return reply(422);
-  const [note,carrier,tracking,eta]=fields.map(x=>x.trim()||null);
+  let [note,carrier,tracking,eta]=fields.map(x=>x.trim()||null);
   if(eta&&(!/^\d{4}-\d{2}-\d{2}$/.test(eta)||!Number.isFinite(Date.parse(eta))||new Date(eta).toISOString().slice(0,10)!==eta))return reply(422);
-  if(p.stage!=='shipped'&&(carrier||tracking||eta))return reply(422);
+  if(note?.startsWith('ARTDECO1:'))return reply(422);
   const prev=await sql('SELECT * FROM kit_events WHERE ref=? ORDER BY seq DESC LIMIT 1',p.ref).first();
   if((prev?.seq??0)!==p.seq)return reply(409);
+  const order=await sql('SELECT details FROM kit_orders WHERE ref=?',p.ref).first();
+  if(!order)return reply(404);
+  const d=JSON.parse(order.details);
+  if(d.items){
+   const next=transition(d,decode(prev)?.job,p,env);
+   if(!next)return reply(422);
+   p.stage=next.stage;
+   note=encode(note,next.job);
+  }else if(p.step)return reply(422);
+  if(p.stage!=='shipped'&&(carrier||tracking||eta))return reply(422);
   if((prev?.stage??'review')===p.stage&&(!prev||['note','carrier','tracking','eta'].every((k,i)=>(prev[k]||null)===[note,carrier,tracking,eta][i])))return reply(409);
   const next=await sql('INSERT INTO kit_events(ref,stage,note,carrier,tracking,eta) SELECT ref,?,?,?,?,? FROM kit_orders WHERE ref=? AND COALESCE((SELECT MAX(seq) FROM kit_events WHERE ref=?),0)=? RETURNING seq',p.stage,note,carrier,tracking,eta,p.ref,p.ref,p.seq).first();
   if(!next)return reply(409);

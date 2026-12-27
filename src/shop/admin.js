@@ -11,7 +11,7 @@ const stage=o=>o.events.at(-1)?.stage||'review';
 const pending=e=>['pending','failed'].includes(e.state)||(e.state==='sending'&&e.updated*1000<Date.now()-120000);
 const date=n=>new Date(n*1000).toLocaleString('az-AZ');
 const form=$('edit'),fields=form.elements;
-let orders=[],selected='',busy=false;
+let orders=[],selected='',busy=false,paymentEnabled=false;
 for(const [k,v] of Object.entries(stages)){
  fields.stage.add(new Option(v,k));$('filter').add(new Option(v,k));
 }
@@ -44,7 +44,7 @@ function showList(){
  if(!matches.length)$('list').textContent='Sifariş tapılmadı.';
  for(const o of matches){
   const b=el('button');
-  b.append(el('small',o.ref+' · '+o.details.market.toUpperCase()),el('strong',o.details.name||o.email),el('span',stages[stage(o)]+(o.events.some(pending)?' · Bildiriş gözləyir':'')));
+  b.append(el('small',o.ref+' · '+o.details.market.toUpperCase()),el('strong',o.details.name||o.email),el('span',(o.events.at(-1)?.job?steps[o.events.at(-1).job.step][2]:stages[stage(o)])+(o.events.some(pending)?' · Bildiriş gözləyir':'')));
   b.setAttribute('aria-current',String(selected===o.ref));
   b.onclick=()=>{if(busy)return;selected=o.ref;notice('');showList();if(innerWidth<760)$('detail').scrollIntoView()};
   $('list').append(b);
@@ -53,9 +53,69 @@ function showList(){
 }
 const frame=el('img'),preview=finishPreview(frame);
 frame.style.cssText='display:block;width:100%;height:165px;object-fit:contain';
+import {steps,allowed} from './workflow.js';
+import {describe} from './cart.js';
+const jobBox=el('div');
+form.prepend(jobBox);
+function setupJob(o){
+ const d=o.details,job=o.events.at(-1)?.job;
+ fields.stage.parentElement.hidden=!!d.items;
+ jobBox.replaceChildren();
+ form.querySelector('button[type=submit],button.primary').disabled=false;
+ if(!d.items)return;
+ const list=el('div');list.style.gridColumn='1/-1';
+ list.append(el('dt','Səbət · '+d.currency));
+ if(d.street||d.phone)list.append(el('p',[d.street,d.phone].filter(Boolean).join(' · ')));
+ for(const item of d.items)list.append(el('p',describe(item)));
+ if(job?.total)list.append(el('p','Yekun '+job.total/100+' · Çatdırılma '+job.freight/100+' · Ödənilib '+(job.paid||0)/100+' '+d.currency));
+ if(job?.url){const a=el('a','Çertyoj · '+job.version);a.href=job.url;a.target='_blank';a.rel='noreferrer';list.append(a)}
+ $('facts').append(list);
+ const options=allowed(job?.step||'start',d.plan==='split');
+ const choose=el('select');choose.name='step';choose.required=true;
+ choose.add(new Option('Əməliyyatı seçin',''));
+ for(const s of options)choose.add(new Option(steps[s][2],s));
+ const label=el('label','Növbəti addım');label.append(choose);
+ const group=el('div');jobBox.append(label,group);
+ if(job?.step==='drawing')jobBox.prepend(el('p','Müştərinin çertyoj təsdiqi gözlənilir.'));
+ function input(k,text,type='text',value=''){
+  const l=el('label',text),i=el('input');i.name=k;i.type=type;i.required=k!=='pay';i.value=value;
+  if(type==='number'){i.min=k==='kit'?'0.01':'0';i.step='.01';i.max='1000000'}
+  if(type==='checkbox')i.style.width='auto';
+  l.append(i);group.append(l);
+ }
+ choose.onchange=()=>{
+  group.replaceChildren();
+  const k=choose.value;
+  $('ship').hidden=k!=='shipped';
+  if(k==='offer'){
+   input('kit','Dəstlər və aksesuarlar · '+d.currency,'number',d.total||'');
+   input('freight','Qapıya çatdırılma','number');
+   input('other','Gömrük, vergilər və digər razılaşdırılmış xərclər','number');
+  }
+  if(k==='offer'||k==='balance'){if(paymentEnabled)input('pay','Bankın ödəniş keçidi','url');else group.append(el('p','Onlayn bank qoşulmayıb. Ödəniş qaydasını müştəri ilə ayrıca razılaşdırın.'))}
+  if(k==='paid'||k==='settled'){
+   input('receipt','Bank əməliyyatının istinad nömrəsi');
+   input('confirm','Bank hesabında '+job.due/100+' '+d.currency+' ödənişini yoxladım','checkbox');
+  }
+  if(k==='drawing'){
+   input('version','Unikal versiya (məsələn V1)');
+   input('url','Yalnız müştəri ilə paylaşılmış Google Drive və ya ArtDeco çertyoj keçidi','url');
+  }
+ };
+ choose.onchange()
+}
+function jobPayload(p){
+ p.step=fields.step.value;
+ for(const k of ['kit','freight','other'])if(fields[k])p[k]=Math.round(fields[k].valueAsNumber*100);
+ for(const k of ['pay','version','url','receipt'])if(fields[k])p[k]=fields[k].value.trim();
+ if(fields.confirm)p.confirm=fields.confirm.checked;
+ if(p.step==='shipped')for(const k of ['carrier','tracking','eta'])p[k]=fields[k].value.trim();
+ return p
+}
+
 function details(o){
  const d=o.details;
- $('ref').textContent=o.ref;$('stage').textContent=stages[stage(o)];
+ $('ref').textContent=o.ref;$('stage').textContent=o.events.at(-1)?.job?steps[o.events.at(-1).job.step][2]:stages[stage(o)];
  $('facts').replaceChildren();
  const model=models.find(m=>m.slug===d.model);
  if(model&&finishLabel(d.color,'az')){
@@ -72,13 +132,14 @@ function details(o){
  }
  form.reset();fields.stage.value=stage(o);
  for(const k of ['carrier','tracking','eta'])fields[k].value=o.events.findLast(e=>e.stage==='shipped'&&e[k])?.[k]||'';
- fields.stage.onchange();
+ fields.stage.onchange();setupJob(o);
  $('language').textContent='Müştəriyə qeyd ('+(d.market==='fr-ca'?'fransızca':'ingiliscə')+')';
  $('events').replaceChildren();
  for(const e of [...o.events].reverse()){
   const line=el('div');line.className='event';
-  line.append(el('strong',stages[e.stage]),el('small',date(e.created)+' · '+(mail[e.state]||'Əvvəlki qeyd')));
+  line.append(el('strong',e.job?steps[e.job.step][2]:stages[e.stage]),el('small',date(e.created)+' · '+(mail[e.state]||'Əvvəlki qeyd')));
   line.append(el('p',[e.note,e.carrier,e.tracking,e.eta].filter(Boolean).join(' · ')));
+  if(e.job?.receipt&&['paid','settled'].includes(e.job.step))line.append(el('small','Bank · '+e.job.receipt));
   if(pending(e)){
    const b=el('button','Bildirişi yenidən göndər');b.className='warn';
    b.onclick=()=>{if(confirm(o.email+' ünvanına bu status barədə məktub göndərilsin?'))run(()=>save(o,{action:'retry',ref:o.ref,seq:e.seq}))};
@@ -90,7 +151,7 @@ function details(o){
 }
 fields.stage.onchange=()=>$('ship').hidden=fields.stage.value!=='shipped';
 async function refresh(){
- if(!demo)orders=(await api()).orders;
+ if(!demo){const data=await api();orders=data.orders;paymentEnabled=data.paymentEnabled}
  $('app').hidden=true;$('login').hidden=$('verify').hidden=true;
  $('logout').hidden=demo;$('app').hidden=false;$('stats').replaceChildren();
  for(const [name,value] of [['Cəmi',orders.length],['Yeni sorğu',orders.filter(o=>stage(o)==='review').length],['İstehsalda',orders.filter(o=>stage(o)==='building').length],['Yoldadır',orders.filter(o=>stage(o)==='shipped').length],['Gözləyən bildiriş',orders.flatMap(o=>o.events).filter(pending).length]]){
@@ -116,6 +177,11 @@ form.onsubmit=e=>{
  e.preventDefault();
  const o=orders.find(x=>x.ref===selected);
  const p={action:'update',ref:selected,seq:o.events.at(-1)?.seq||0,stage:fields.stage.value,note:fields.note.value.trim().replace(/\s+/g,' ')};
+ if(o.details.items){
+  jobPayload(p);
+  if(confirm(o.ref+' · '+steps[p.step][2]+' · '+o.email+'?'))run(()=>save(o,p));
+  return;
+ }
  if(p.stage==='shipped')for(const k of ['carrier','tracking','eta'])p[k]=fields[k].value.trim();
  if(stage(o)===p.stage&&(!o.events.length||['note','carrier','tracking','eta'].every(k=>(p[k]||'')===(o.events.at(-1)[k]||''))))return notice('Dəyişiklik yoxdur.');
  if(demo||confirm(o.ref+' · '+stages[p.stage]+'\n'+o.email+' ünvanına bildiriş göndərilsin?'))run(()=>save(o,p));

@@ -1,3 +1,4 @@
+import {ral} from '../config/ral.js';
 import {finishLabel} from '../config/ral.js';
 import {finishPreview} from '../config/finish-preview.js';
 const showFinish=finishPreview(document.getElementById('render'));
@@ -14,7 +15,7 @@ for(const key of ['prev','next'])$(key)?.addEventListener('click',()=>{
  img.src='/images/products/'+m.photo+'.webp'; img.alt=m[t('en','fr')][0];
  $('caption').textContent=img.alt+' ↗';$('caption').href='/'+market+'/'+m.slug+'/';
 });
-const read=()=>({...Object.fromEntries(new FormData(form)),market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,light:fields.light.checked,consent:fields.consent.checked});
+const read=()=>({...Object.fromEntries(new FormData(form)),zip:fields.zip.checked,glass:fields.glass.checked,market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,light:fields.light.checked,});
 let unit=fields.unit.value,id,locked=false;
 const sizes=[...form.querySelectorAll('[data-size]')];
 for(const button of sizes)button.onclick=()=>{
@@ -28,9 +29,14 @@ const campaign=Object.fromEntries(['utm_source','utm_medium','utm_campaign'].fla
  const v=params.get(k);
  return v&&/^[a-zA-Z0-9_-]{1,64}$/.test(v)?[[k,v]]:[];
 }));
+try{
+ if(Object.keys(campaign).length)sessionStorage.setItem('artdeco-campaign',JSON.stringify(campaign));
+ else Object.assign(campaign,JSON.parse(sessionStorage.getItem('artdeco-campaign')||'{}'));
+}catch{}
+function track(event){if(!demo&&Array.isArray(window.dataLayer??=[]))window.dataLayer.push({event,market,currency:region.currency,items:cart.map(i=>({item_id:i.model,item_variant:i.color,quantity:i.qty}))})}
 function update(){
  if(locked)return;
- id=undefined;$('result').textContent='';
+ $('cartMessage').textContent='';
  const metric=fields.unit.value==='m';
  for(const el of [fields.width,fields.depth]){
  if(unit!==fields.unit.value&&el.value)el.value=Number((el.valueAsNumber*(metric?0.3048:1/0.3048)).toFixed(9));
@@ -50,54 +56,147 @@ function update(){
   const [w,d]=button.dataset.size.split(',').map(Number),scale=metric?0.3048:1;
   button.setAttribute('aria-pressed',String(Math.abs(p.width-w*scale)<1e-7&&Math.abs(p.depth-d*scale)<1e-7));
  });
- $('summary').textContent=[$('spec').textContent,p.light?'LED':'',p.town.trim(),p.postal.trim(),region.country].filter(Boolean).join(' · ');
- $('schedule').textContent=cost?.rate?(t('Illustration for the kit only — ','Exemple pour le kit seul — ')+(p.plan==='split'?money(Math.round(cost.total*50)/100)+' + '+money(Math.round(cost.total*100-Math.round(cost.total*50))/100):money(cost.total))):'';
+ previewDesign(p);
  $('eta').hidden=!bio;
  $('terms').textContent=bio?t('Motorized tilting roof. Crating included.','Toit motorisé à lames orientables. Emballage inclus.')+(p.light?t(' LED quoted separately.',' Éclairage sur devis.'):''):t('Sample rates only.','Tarifs fictifs.');
 
  if(!cost)$('breakdown').textContent=t('Check your dimensions','Vérifiez les dimensions');
  else if(bio){
- const fmt=x=>x.toLocaleString(region.lang,{maximumFractionDigits:2});
+
  $('breakdown').textContent=cost.area.toLocaleString(region.lang,{maximumFractionDigits:4})+' m² · ≈ '+money(cost.rate)+'/m²';
  }else {
  $('terms').textContent=t('We’ll price the fabric roof to your dimensions.','Le prix de la toile dépend des dimensions choisies.');
  $('breakdown').textContent='';
  }
- $('advance').disabled=$('send').disabled=!cost;
+ $('advance').disabled=!cost;
 }
-form.addEventListener('input',update);update();
-function advance(){
- for(const el of [fields.width,fields.depth])if(!el.reportValidity())return;
- $('checkout').hidden=false;$('advance').hidden=true;fields.postal.focus();
+import {kit,describe,priceCart} from './cart.js';
+const storageKey='artdeco-cart-v1-'+region.currency;
+let cart=[],editing=-1,step=0,viewer,latest;
+const buyer=$('buyer'),bag=$('bag');
+try{const items=JSON.parse(localStorage.getItem(storageKey));if(priceCart(items,market))cart=items.map(kit)}catch{}
+function persist(){
+ $('basketCount').textContent=cart.reduce((a,x)=>a+x.qty,0);
+ try{localStorage.setItem(storageKey,JSON.stringify(cart))}catch{}
 }
-$('advance').onclick=advance;$('print').onclick=()=>window.print();
-form.addEventListener('submit',async e=>{
- e.preventDefault();if(locked)return;
- if($('checkout').hidden)return advance();
- const p=read();if(!estimate(p))return;
- id??=crypto.randomUUID(); p.id=id; p.campaign=campaign; locked=true;
- const controls=[...form.querySelectorAll('button,input,select')].filter(x=>x.id!=='print');
- controls.forEach(x=>x.disabled=true);
- $('result').textContent=t('Checking…','Vérification…');
- try{
- const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.timeout(18000)});
- const data=await r.json();
- if(!r.ok||!data.ref||!!data.preview!==demo)throw Error();
- if(!demo) window.dataLayer?.push?.({event:'quote_requested',market,model:p.model,currency:region.currency});
- $('result').textContent=(demo?t('Test complete. No request sent. ','Simulation réussie. Aucun envoi. '):t('Request submitted for review. No payment taken. ','Demande transmise. Aucun paiement. '))+data.ref;
- $('send').hidden=true;
- if(demo||data.account){
-  if(demo)try{
-   const {width,depth,unit,model,color,light,plan,install}=p;
-   sessionStorage.setItem('kit-'+market,JSON.stringify({ref:data.ref,created:Math.floor(Date.now()/1000),events:[],details:{width,depth,unit,model,color,light,plan,install,town:region.country,postal:'',currency:region.currency,total:data.price.rate?data.price.total:null}}));
-  }catch{}
-  const track=document.createElement('a');track.href='/'+market+'/account/';track.className='btn';track.textContent=t('Track my request','Suivre ma demande')+' →';
-  $('result').after(track);
- }
- const again=document.createElement('a');again.href=location.pathname+'#design';again.textContent=t('Start another design','Nouvelle configuration');again.className='quiet';again.onclick=e=>{e.preventDefault();location.reload()};form.append(again);
- }catch{
- locked=false;controls.forEach(x=>x.disabled=false);
- $('result').textContent=t('Submission not confirmed. Check your details or contact ArtDeco.','Envoi non confirmé. Vérifiez les informations ou contactez ArtDeco.');
- }
- $('result').focus();
+persist();
+function mode(show){
+ $('stage3d').hidden=$('roofControl').hidden=!show;
+ $('render').hidden=show;
+ $('threeMode').setAttribute('aria-pressed',show);
+ $('photoMode').setAttribute('aria-pressed',!show);
+}
+$('photoMode').onclick=()=>mode(false);
+$('threeMode').onclick=()=>mode(true);
+function draw(){
+ $('percent').textContent=$('opening').value+'%';
+ if(viewer&&latest)viewer(latest,+$('opening').value/100);
+}
+$('opening').oninput=draw;
+import('./viewer.js').then(m=>{viewer=m.createViewer($('scene'));draw()}).catch(()=>{
+ mode(false);$('threeMode').disabled=true;
+ document.querySelector('.studio-toolbar span').textContent=t('3D unavailable · finish preview','Aperçu de finition uniquement')
 });
+function previewDesign(p){
+ if(!estimate(p))return;
+ latest=p;draw()
+}
+form.addEventListener('input',e=>{if(viewer&&['glass','zip','light'].includes(e.target.name))mode(true);update()});
+update();
+function element(tag,txt,cls){
+ const el=document.createElement(tag);el.textContent=txt||'';if(cls)el.className=cls;return el
+}
+function action(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
+const addLabel=$('advance').textContent;
+function design(i=-1){
+ editing=i;bag.close();
+ if(i>=0){
+  const item=cart[i];unit=item.unit;
+  for(const k of ['unit','width','depth','color','model'])fields[k].value=item[k];
+  for(const k of ['light','glass','zip'])fields[k].checked=item[k];
+ }
+ $('advance').textContent=i<0?addLabel:t('Save changes','Enregistrer');
+ if(viewer)mode(true);update();$('design').scrollIntoView();
+}
+function list(){
+ const root=$('lines');root.replaceChildren();
+ if(!cart.length)root.append(element('p',t('Your cart is empty.','Votre panier est vide.')));
+ cart.forEach((p,i)=>{
+  const row=element('div','','bagLine'),info=element('div'),controls=element('div','','cartControls');
+  const cost=estimate({...p,market});
+  const dot=element('i');dot.style.background=ral[p.color];
+  info.append(element('strong',describe(p,market)),element('small',finishLabel(p.color,market)));
+  if(step===0){
+   const minus=action('−',()=>{p.qty--;persist();list()}),plus=action('+',()=>{p.qty++;persist();list()});
+   minus.disabled=p.qty<=1;plus.disabled=p.qty>=20;
+   minus.ariaLabel=t('Decrease quantity','Réduire');plus.ariaLabel=t('Increase quantity','Augmenter');
+   controls.append(minus,element('b',p.qty),plus,action(t('Edit','Modifier'),()=>design(i)),action(t('Remove','Retirer'),()=>{cart.splice(i,1);editing=-1;$('advance').textContent=addLabel;persist();list()}));
+   info.append(controls)
+  }
+  row.append(dot,info,element('b',cost.rate?money(cost.total*p.qty):t('By quote','Sur devis')));root.append(row)
+ });
+ const totals=priceCart(cart,market);
+ $('toDetails').disabled=!totals;
+ $('subtotal').textContent=totals?.subtotal?t('Priced kits · ','Kits chiffrés · ')+money(totals.subtotal):'';
+ $('extra').textContent=totals?[(totals.custom?t('Fabric roofs · by quote','Toiles · sur devis'):''),(totals.extras?t('Accessories · by quote','Accessoires · sur devis'):''),t('Freight, duties, taxes and installation excluded.','Transport, droits, taxes et installation en sus.')].filter(Boolean).join(' / '):'';
+}
+function payment(){
+ const summary=priceCart(cart,market);
+ $('schedule').textContent=summary?.subtotal&&!summary.custom&&buyer.elements.plan.value==='split'?t('Kit estimate only · ','Estimation du kit · ')+money(Math.round(summary.subtotal*50)/100)+' + '+money(Math.floor(summary.subtotal*50+.00001)/100):'';
+}
+function go(n){
+ step=n;
+ $('bagTitle').textContent=[t('Your cart','Votre panier'),t('Delivery','Livraison'),t('Review order','Votre commande'),t('Request received','Demande reçue')][n];
+ $('cartActions').hidden=n!==0;buyer.hidden=n===0||n===3;
+ $('cartBody').hidden=n===1||n===3;$('deliveryFields').hidden=n!==1;$('review').hidden=n!==2;
+ buyer.elements.consent.required=n===2;$('backStep').hidden=n===0||n===3;
+ $('done').hidden=n!==3;$('progress').hidden=n===3;
+ [...$('progress').children].forEach((e,i)=>e.classList.toggle('current',i===n));
+ $('result').textContent='';
+ if(n!==3)list();
+ if(n===2){
+  const p=Object.fromEntries(new FormData(buyer));
+  $('address').textContent=[p.name,p.email,p.phone,p.street,p.town,p.postal,region.country].filter(Boolean).join(' · ');payment()
+ }
+ if(!bag.open)bag.showModal();
+ bag.scrollTop=0;
+}
+$('basket').onclick=()=>go(0);
+$('dismiss').onclick=()=>bag.close();
+$('more').onclick=()=>design();
+$('toDetails').onclick=()=>{track('begin_checkout');go(1)};
+$('backStep').onclick=()=>go(step-1);
+$('print').onclick=()=>window.print();
+buyer.elements.plan.onchange=payment;
+bag.addEventListener('cancel',e=>{if(locked)e.preventDefault()});
+form.onsubmit=e=>{
+ e.preventDefault();
+ const item=kit(read());if(!estimate({...item,market}))return;
+ if(editing>=0&&cart[editing]){item.qty=cart[editing].qty;cart[editing]=item}
+ else if(cart.length>=12){$('cartMessage').textContent=t('Cart full. Review your 12 designs.','Panier plein. Vérifiez vos 12 modèles.');go(0);return}
+ else cart.push(item);
+ editing=-1;$('advance').textContent=addLabel;persist();track('add_to_cart');go(0)
+};
+let lastBody='';
+buyer.onsubmit=async e=>{
+ e.preventDefault();if(locked||!cart.length)return;
+ if(step===1){buyer.elements.consent.checked=false;go(2);return}
+ if(step!==2)return;
+ const data={...Object.fromEntries(new FormData(buyer)),consent:buyer.elements.consent.checked,market,items:cart,campaign};
+ const body=JSON.stringify(data);
+ if(lastBody!==body){id=crypto.randomUUID();lastBody=body}
+ locked=true;
+ const all=bag.querySelectorAll('button,input,select');all.forEach(x=>x.disabled=true);
+ $('result').textContent=t('Submitting…','Envoi…');
+ try{
+  const res=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id}),signal:AbortSignal.timeout(22000)});
+  const out=await res.json();
+  if(!res.ok||!out.ref||!!out.preview!==demo)throw Error();
+  if(demo)try{sessionStorage.setItem('kit-'+market,JSON.stringify({ref:out.ref,created:Math.floor(Date.now()/1000),events:[],details:{...cart[0],items:cart,market,town:region.country,postal:'',currency:region.currency,total:out.price.total}}))}catch{}
+  else track('quote_requested');
+  cart=[];persist();buyer.reset();lastBody='';go(3);
+  $('result').textContent=out.ref+' · '+(demo?t('Test only. Nothing sent.','Simulation sans envoi.'):t('We will email your quote. No payment taken.','Devis par courriel. Aucun paiement effectué.'));
+ }catch{
+  $('result').textContent=t('Submission not confirmed. Retry without changing your details or contact us.','Envoi non confirmé. Réessayez sans modifier vos données ou contactez-nous.')
+ }finally{locked=false;all.forEach(x=>x.disabled=false);$('result').focus()}
+};

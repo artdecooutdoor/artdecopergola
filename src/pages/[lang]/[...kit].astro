@@ -3,6 +3,7 @@ import {ralColors} from '../../config/ral.js';
 import {markets,models,colors} from '../../shop/catalog.js';
 import '../../shop/store.css';
 import '../../shop/premium.css';
+import '../../shop/studio.css';
 export function getStaticPaths(){
  return Object.keys(markets).flatMap(lang=>[undefined,...models.map(m=>m.slug)].map(kit=>({params:{lang,kit}})))
 }
@@ -36,13 +37,13 @@ const steps=[
 <nav><a href={base+'#collection'}>{t('Pergolas','Pergolas')}</a><a href="#guide">{t('Planning guide','Guide de projet')}</a><a href="#delivery">{t('Delivery','Livraison')}</a></nav>
 <details class="region"><summary>{market.label} ﹀</summary><div>{Object.entries(markets).map(([k,v])=><a href={'/'+k+'/'+(kit?kit+'/':'')}>{v.country} · {v.lang}</a>)}<a href="/en/">International</a><a href="/az/">Azərbaycan</a><a href="/ru/">Русский</a></div></details>
 <a href={base+'account/'} class="account" aria-label={t('My orders','Mes commandes')}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>{t('My orders','Mes commandes')}</span></a>
-<a href="#design" class="btn small">{t('Design yours','Configurer')} ↗</a></header>
+<button id="basket" type="button" aria-label={t('Open cart','Panier')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16l1 13H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg><b id="basketCount">0</b></button><a href="#design" class="btn small">{t('Design yours','Configurer')} ↗</a></header>
 <main>
 <section class="hero"><div class="copy">
 <label class="tag">ArtDeco Outdoor &nbsp; / &nbsp; {market.country}</label>
 <h1>{model?name:<>{t('Your terrace,','Votre terrasse,')}<br/><em>{t('in any light.','à toute heure.')}</em></>}</h1>
 <p>{model?info(sel)[1]:t('Custom pergolas for long lunches and late evenings. Choose your roof, size and finish, then preview your price in '+market.currency+'.','Une pergola sur mesure pour les repas en plein air. Choisissez le toit, les dimensions et la finition pour obtenir une estimation en dollars canadiens.')}</p>
-<a class="btn" href="#design">{t('Build your pergola','Créer ma pergola')} <span>↗</span></a>
+<a class="btn" href="#design">{t('Design in 3D','Configurer en 3D')} <span>↗</span></a>
 <a class="quiet" href={model?'#guide':'#collection'}>{model?t('Planning guide','Guide de projet'):t('Explore the collection','Voir la collection')} ↓</a>
 </div><figure><img class="lead" fetchpriority="high" src={photo(sel)} alt={name} width="1024" height="820"/>
 <figcaption><a id="caption" href={base+sel.slug+'/'}>{name} ↗</a>{!model&&<div><button type="button" id="prev" aria-label={t('Previous','Précédent')}>←</button><button type="button" id="next" aria-label={t('Next','Suivant')}>→</button></div>}</figcaption></figure></section>
@@ -58,7 +59,11 @@ const steps=[
 <section id="design" class="block">
 <div class="tag">{model?'01':'02'} &nbsp; / &nbsp; {t('Configurator','Configurateur')} · {market.currency}</div><h2>{t('Make it yours.','À votre mesure.')}</h2>
 <div class="pair config"><div class="preview">
-<img id="render" style="opacity:0" alt={name} loading="lazy"/>
+<div class="studio-toolbar"><button type="button" id="threeMode" aria-pressed="true">3D</button><button type="button" id="photoMode" aria-pressed="false">{t('Finish','Finition')}</button><span>{t('Drag to rotate','Glissez pour tourner')}</span></div>
+<div id="stage3d"><canvas id="scene" tabindex="0" aria-label={t('3D pergola. Drag or use the arrow keys.','Pergola 3D. Utilisez les flèches.')}></canvas>
+<div class="view-tools"><button data-view="in" aria-label="Zoom +">+</button><button data-view="out" aria-label="Zoom −">−</button><button data-view="reset" aria-label={t('Reset view','Réinitialiser')}>↺</button></div></div>
+<label id="roofControl">{t('Roof opening','Ouverture du toit')} <input type="range" min="0" max="100" value="36" aria-label={t("Roof opening","Ouverture du toit")} id="opening"/><output id="percent">36%</output></label>
+<img id="render" hidden style="opacity:0" alt={name} loading="lazy"/>
 <p id="spec"></p><small>{t('Screen colours are approximate. Check a physical RAL sample before confirming.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
 </div>
 <form id="order">
@@ -72,40 +77,59 @@ const steps=[
 <small id="limits"></small>
 
 <label class="line"><input type="checkbox" name="light"/>{t('Integrated LED lighting','Éclairage DEL intégré')}</label>
+<label class="line"><input type="checkbox" name="zip"/>{t('Front ZIP screen','Store ZIP avant')}</label>
+<label class="line"><input type="checkbox" name="glass"/>{t('Sliding glass on both sides','Vitrage coulissant des deux côtés')}</label>
+<small>{t('Accessories are priced in your final quote.','Accessoires chiffrés dans le devis final.')}</small>
 <div class="estimate"><div><span id="priceLabel">{t('Estimate','Estimation')}</span> <b id="total" aria-live="polite"></b></div>
 <small id="breakdown"></small>
 <p id="terms"></p>
 <p id="eta">{t('Estimated delivery: 3 months.','Livraison estimée à 3 mois.')}</p>
 <p>{t('Door delivery, unloading, import charges, taxes and installation are separate. Final written quote required.','Livraison, déchargement, frais d’importation, taxes et installation en sus. Devis écrit requis.')}</p></div>
-<button id="advance" type="button" class="btn">{t('Get a delivered quote','Obtenir un devis avec livraison')} →</button>
-<div id="checkout" hidden>
-<h3>{t('Delivery details','Livraison')}</h3>
-<p>{t('Door delivery + unloading: quoted separately before payment. No freight fee is included above.','Livraison à domicile et déchargement : devis distinct avant paiement. Transport non compris.')}</p><p id="demo" hidden>{t('Preview only. Use sample details. Nothing will be sent to ArtDeco.','Simulation. Utilisez des données fictives. Aucune demande ne sera transmise à ArtDeco.')}</p>
-<label>{us?'City and state':t('City and province','Ville et province')}<input required name="town" maxlength="85" autocomplete="address-level2"/></label>
+
+<button id="advance" type="submit" class="btn">{t('Add to cart','Ajouter au panier')} →</button>
+<p id="cartMessage" role="status"></p><button id="print" type="button" class="quiet">{t('Print design','Imprimer')}</button>
+</form></div></section>
+<dialog id="bag" aria-labelledby="bagTitle">
+<div class="bagHead"><div><div class="tag">ArtDeco · {market.currency}</div><h2 id="bagTitle"></h2></div><button id="dismiss" aria-label={t('Close','Fermer')}>×</button></div>
+<div id="progress"><span>{t('01 Cart','01 Panier')}</span><span>{t('02 Delivery','02 Livraison')}</span><span>{t('03 Review','03 Vérifier')}</span></div>
+<div id="cartBody"><div id="lines"></div><p id="subtotal"></p><p id="extra"></p></div>
+<div id="cartActions"><button type="button" class="btn" id="toDetails">{t('Checkout','Continuer')} →</button><button class="quiet" id="more">{t('Design another kit','Autre configuration')}</button></div>
+<form id="buyer" hidden>
+<div id="deliveryFields">
+<h3>{t('Contact & delivery','Coordonnées et livraison')}</h3>
+<div class="buyerGrid"><label>{us?'City and state':t('City and province','Ville et province')}<input required name="town" maxlength="85" autocomplete="address-level2"/></label>
 <label>{us?'ZIP code':t('Postal code','Code postal')}<input required name="postal" autocomplete="postal-code" maxlength="10" placeholder={us?'10001':'M5V 2T6'} pattern={us?'[0-9]{5}(-[0-9]{4})?':'[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]'}/></label>
 <label>{t('Delivery location','Lieu de livraison')}<select name="site"><option value="home">{t('Residential address','Domicile')}</option><option value="business">{t('Commercial address','Adresse commerciale')}</option></select></label>
 <label>{t('Equipment to unload long crates?','Matériel pour décharger les caisses longues ?')}<select name="unload"><option value="unknown">{t('Not sure','À confirmer')}</option><option value="yes">{t('Available','Disponible')}</option><option value="no">{t('Need assistance','Besoin d’aide')}</option></select></label>
 <label>{t('Full name','Nom complet')}<input name="name" autocomplete="name" required maxlength="80" minlength="2"/></label>
 <label>{t('Email address','Courriel')}<input name="email" type="email" required maxlength="160" autocomplete="email"/></label>
+<label>{t('Street address (optional for quote)','Adresse (facultative)')}<input name="street" autocomplete="street-address" maxlength="145"/></label>
+<label>{t('Phone (optional)','Téléphone (facultatif)')}<input type="tel" name="phone" autocomplete="tel" maxlength="30" pattern={'[0-9+ .\\(\\)\\-]{7,30}'}/></label>
 <label>{t('Installation plan','Installation')}<select name="install"><option value="unsure">{t('Help me decide','À déterminer')}</option><option value="self">{t('Self-install with a guide','Montage par mes soins avec un guide')}</option><option value="local">{t('My local contractor','Mon entrepreneur local')}</option></select></label>
-<section class="plan">
-<h3>{t('Review your request','Vérifiez votre demande')}</h3>
-<p id="summary"></p>
+</div>
+<p>{t('We use your postal code to quote door delivery. We will confirm the street address before dispatch.','Le code postal sert au devis de livraison. L’adresse sera confirmée avant expédition.')}</p>
+<button type="submit" class="btn">{t('Review order','Vérifier la commande')} →</button>
+</div>
+<div id="review" hidden>
+<p id="address"></p>
 <label>{t('Payment preference for your quote','Préférence de paiement pour le devis')}<select name="plan">
 <option value="split">{t('50% deposit and 50% before shipping','50 % d’acompte et 50 % avant expédition')}</option>
 <option value="full">{t('Full payment after approval','Paiement intégral après approbation')}</option>
 </select></label>
+
 <p id="schedule"></p>
-<p>{t('We’ll confirm the drawings, freight, duties, taxes and available payment options by email. Review the final total before you commit.','Nous confirmerons les plans, le transport, les droits, les taxes et les modes de paiement par courriel. Vérifiez le total avant de vous engager.')}</p>
-<strong>{t('Due today','À payer aujourd’hui')} · {market.currency} 0</strong>
-</section>
+<div class="disclosure"><strong>{t('Due today','À payer aujourd’hui')} · {market.currency} 0</strong>
+<p>{t('Submit a non-binding order request. We will confirm delivery, duties, taxes and the final price in your account before payment. Production requires your drawing approval.','Demande sans engagement. Livraison, droits, taxes et prix final seront confirmés dans votre compte avant paiement. Vous devrez valider le plan avant fabrication.')}</p></div>
 <input hidden name="website" tabindex="-1" autocomplete="off"/>
 <label class="line"><input required type="checkbox" name="consent"/>{t('ArtDeco may use these details to prepare my quote and contact me. No purchase or payment.','ArtDeco peut utiliser ces renseignements pour préparer le devis et me contacter. Aucun achat ni paiement.')}</label>
-<button class="btn" id="send" type="submit">{t('Send order request','Envoyer ma demande')} ↗</button>
-</div>
+
+<p id="demo" hidden>{t('Preview only. No order will be sent.','Simulation sans envoi.')}</p>
+<button class="btn" id="send" type="submit">{t('Submit order request','Envoyer la demande')} →</button>
+</div></form>
+<button class="quiet" id="backStep" hidden>← {t('Back','Retour')}</button>
 <p id="result" role="status" tabindex="-1"></p>
-<button class="quiet" type="button" id="print">{t('Print / save as PDF','Imprimer / enregistrer en PDF')}</button>
-</form></div></section>
+<div id="done" hidden><a class="btn" href={base+'account/'}>{t('Track my order','Suivre ma commande')} →</a></div>
+</dialog>
 <section id="guide" class="block"><div class="tag">{model?'02':'03'} &nbsp; / &nbsp; {t('Planning guide','Guide de projet')}</div><h2>{t('Before you build.','Avant le montage.')}</h2>
 {model&&<p>{info(sel)[2]}</p>}
 <div class="steps">{steps.map(([a,b],i)=><article><span>0{i+1}</span><h3>{a}</h3><p>{b}</p></article>)}</div>
@@ -114,4 +138,3 @@ const steps=[
 <a href="#design" class="quiet">{t('Configure a kit','Configurer une pergola')} ↑</a></div></section>
 </main><footer>© ArtDeco Outdoor <a href="/en/contact/">{t('Contact us','Nous joindre (EN)')} ↗</a><a href="/en/products/">{t('Full catalog','Catalogue (EN)')} ↗</a></footer>
 <script>import '../../shop/store.js';</script></body></html>
-

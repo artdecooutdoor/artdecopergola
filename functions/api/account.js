@@ -1,6 +1,8 @@
+import {decode,encode} from '../../src/shop/workflow.js';
+import {notify} from './admin.js';
 const live = new Set(['artdecopergola.com','www.artdecopergola.com']);
 const cookie = '__Host-artdeco';
-const reply = (status, body, extra={}) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store',...extra}});
+const reply = (status, body={}, extra={}) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store',...extra}});
 const token = () => crypto.randomUUID()+crypto.randomUUID();
 async function digest(value) {
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
@@ -21,15 +23,31 @@ export async function onRequest({request,env,waitUntil}) {
    const user=await sql("SELECT email FROM kit_access WHERE token=? AND kind='session' AND expires>?",session,now).first();
    if(!user)return reply(401,{});
    const {results}=await sql('SELECT ref,details,created FROM kit_orders WHERE email=? ORDER BY created DESC, rowid DESC',user.email).all();
-   const events=await sql('SELECT e.ref,e.stage,e.note,e.carrier,e.tracking,e.eta,e.created FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE o.email=? ORDER BY e.seq',user.email).all();
+   const events=await sql('SELECT e.seq,e.ref,e.stage,e.note,e.carrier,e.tracking,e.eta,e.created FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE o.email=? ORDER BY e.seq',user.email).all();
    return reply(200,{email:user.email,orders:results.map(row=>{
     const {attribution,...details}=JSON.parse(row.details);
-    return {...row,details,events:events.results.filter(e=>e.ref===row.ref)};
+    return {...row,details,events:events.results.filter(e=>e.ref===row.ref).map(e=>{const event=decode(e);if(event.job)delete event.job.receipt;return event})};
    })});
   }
   if(request.method!=='POST'||request.headers.get('origin')!==url.origin||!request.headers.get('content-type')?.startsWith('application/json'))return reply(403,{});
-  if(Number(request.headers.get('content-length'))>1000)return reply(413,{});
+  if(Number(request.headers.get('content-length'))>3000)return reply(413,{});
   const data=await request.json().catch(()=>null);
+  if(data?.action==='drawing'){
+   if(!['approve','revise'].includes(data.decision)||!Number.isSafeInteger(data.seq)||typeof data.ref!=='string')return reply(422);
+   const prev=decode(await sql("SELECT e.* FROM kit_events e JOIN kit_orders o ON o.ref=e.ref JOIN kit_access a ON a.email=o.email WHERE a.token=? AND a.kind='session' AND a.expires>? AND e.ref=? ORDER BY e.seq DESC LIMIT 1",session,now,data.ref).first());
+   if(!prev||prev.seq!==data.seq||prev.job?.step!=='drawing')return reply(409);
+   const ok=data.decision==='approve';
+   if(!ok&&(typeof data.note!=='string'||!data.note.trim()||data.note.length>400))return reply(422);
+   const note=encode(ok?null:data.note.trim(),{...prev.job,step:ok?'approved':'revise'});
+   const event=await sql('INSERT INTO kit_events(ref,stage,note) SELECT ref,?,? FROM kit_orders WHERE ref=? AND (SELECT MAX(seq) FROM kit_events WHERE ref=?)=? RETURNING seq',ok?'approved':'quoted',note,data.ref,data.ref,data.seq).first();
+   if(!event)return reply(409);
+   await notify(sql,env,event.seq).catch(()=>null);
+   if(env.RESEND_API_KEY){
+    const message={from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],subject:'ArtDeco · '+data.ref+' · '+(ok?'Çertyoj təsdiqləndi':'Düzəliş istənildi'),text:'https://artdecopergola.com/orders-admin/?ref='+data.ref+'\n'+prev.job.version};
+    waitUntil(fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'drawing-'+event.seq},body:JSON.stringify(message)}).catch(()=>{}))
+   }
+   return reply(200,{});
+  }
   if(data?.action==='logout'){
    await sql("DELETE FROM kit_access WHERE token=? AND kind='session'",session).run();
    return reply(200,{},setCookie('',0));

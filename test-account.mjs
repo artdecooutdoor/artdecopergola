@@ -74,6 +74,48 @@ assert.ok(msg.text.includes('Devis'));
 assert.ok(msg.text.includes('Gris anthracite'));
 assert.equal((await (await staff(retry,staffCookie)).json()).state,'unchanged');
 assert.equal((await list()).find(o=>o.ref===caRef).events.length,1);
+
+// Multi-kit checkout and the approval gates use actual API handlers and SQLite.
+const cartOrder={...order,id:crypto.randomUUID(),email:'cart@example.com',items:[{...order,qty:2,zip:true,glass:true},{...order,qty:1,color:'8014',model:'retractable-pergola'}]};
+const placed=await call(cartOrder,'',onRequestPost);
+assert.equal(placed.status,200);
+const cartRef=(await placed.json()).ref;
+assert.ok(msg.text.includes('Front ZIP')&&msg.text.includes('RAL 8014'));
+assert.equal((await call({...cartOrder,items:[{...order,qty:0}]},'',onRequestPost)).status,422);
+await call({action:'login',market:'en-us',email:cartOrder.email});await task;
+const access=await call({action:'verify',token:msg.text.split('#access=')[1]});
+const client=access.headers.get('set-cookie').split(';')[0];
+let seq=0;
+async function advance(step,extra={},expected=200){
+ const response=await staff({action:'update',ref:cartRef,seq,step,...extra},staffCookie);
+ assert.equal(response.status,expected,step);
+ if(expected===200)seq=(await response.json()).seq;
+}
+await advance('building',{},422);
+await advance('offer',{kit:100000,freight:50000,other:500,pay:'https://untrusted.invalid'},422);
+await advance('offer',{kit:100000,freight:50000,other:500});
+await advance('drawing',{},422);
+await advance('paid',{receipt:'BANK1',confirm:true});
+await advance('drawing',{version:'V1',url:'https://drive.google.com/file/d/TEST'});
+const decide=(decision,session=client)=>call({action:'drawing',ref:cartRef,decision,note:'Please revise',seq},session);
+assert.equal((await decide('approve','')).status,409);
+assert.equal((await decide('revise')).status,200);
+assert.equal((await decide('approve')).status,409);
+const latest=async()=> (await (await call(null,client)).json()).orders[0].events.at(-1);
+seq=(await latest()).seq;
+await advance('drawing',{version:'V2',url:'https://drive.google.com/file/d/TEST2'});
+assert.equal((await decide('approve')).status,200);
+seq=(await latest()).seq;
+await advance('building');
+await advance('shipped',{carrier:'Test',tracking:'T'},422);
+await advance('balance');
+await advance('settled',{receipt:'BANK2',confirm:true});
+await advance('shipped',{carrier:'Test',tracking:'T'});
+await advance('delivered');
+assert.equal((await latest()).job.paid,150500);
+assert.equal((await latest()).job.receipt,undefined);
+console.log('PASS: cart, quote, payment, revision, drawing approval, production, balance, delivery');
+
 assert.equal((await staff({action:'logout'},staffCookie)).status,200);
 assert.equal((await staff(null,staffCookie)).status,401);
 console.log('PASS: staff access, isolation, update, conflict, failure and retry, FR/EN, logout');

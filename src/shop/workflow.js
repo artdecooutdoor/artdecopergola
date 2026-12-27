@@ -37,6 +37,7 @@ export function transition(d,prev,p,env){
  if(!allowed(prev?.step||'start',split).includes(step))return null;
  const job={...prev,step};
  if(step==='offer'){
+  delete job.invoice;delete job.expires;delete job.rate;
   for(const field of ['kit','freight','other']){
    const v=p[field];if(!Number.isSafeInteger(v)||v<0||v>100000000)return null;
    job[field]=v;
@@ -45,7 +46,7 @@ export function transition(d,prev,p,env){
   job.total=job.kit+job.freight+job.other;
   job.due=split?Math.ceil(job.total/2):job.total;
  }
- if(step==='balance')job.due=job.total-job.paid;
+ if(step==='balance'){job.due=job.total-job.paid;delete job.invoice;delete job.expires}
  if(step==='offer'||step==='balance'){
   const hosts=(env.PAYMENT_HOSTS||'').split(',').map(v=>v.trim()).filter(Boolean);
   job.pay=p.pay?link(p.pay,hosts):null;

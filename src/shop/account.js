@@ -40,7 +40,8 @@ function commercial(root,order,current){
   const a=el('a',txt,'btn');a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);return a
  }
  if(job.due){
-  if(job.pay)link(t('Pay ','Payer ')+money(job.due)+' ↗',job.pay);
+  if(job.expires&&job.expires<=Date.now()/1000)box.append(el('p',t('Payment link expired. Ask for an updated quote.','Lien expiré. Demandez un devis actualisé.')));
+  else if(job.pay)link(t('Pay ','Payer ')+money(job.due)+' ↗',job.pay);
   else box.append(el('p',t('Payment instructions will be confirmed by ArtDeco.','ArtDeco confirmera les modalités de paiement.')));
  }
  if(job.url){

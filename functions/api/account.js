@@ -26,7 +26,10 @@ export async function onRequest({request,env,waitUntil}) {
    const events=await sql('SELECT e.seq,e.ref,e.stage,e.note,e.carrier,e.tracking,e.eta,e.created FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE o.email=? ORDER BY e.seq',user.email).all();
    return reply(200,{email:user.email,orders:results.map(row=>{
     const {attribution,...details}=JSON.parse(row.details);
-    return {...row,details,events:events.results.filter(e=>e.ref===row.ref).map(e=>{const event=decode(e);if(event.job)delete event.job.receipt;return event})};
+    return {...row,details,events:events.results.filter(e=>e.ref===row.ref).map(e=>{const event=decode(e);if(event.job){
+     for(const key of ['receipt','invoice','rate','workId'])delete event.job[key];
+     if(event.job.expires&&event.job.expires<=now)delete event.job.pay;
+    }return event})};
    })});
   }
   if(request.method!=='POST'||request.headers.get('origin')!==url.origin||!request.headers.get('content-type')?.startsWith('application/json'))return reply(403,{});

@@ -1,0 +1,10 @@
+{
+ "name":"artdeco-order-automation",
+ "main":"automation-worker.js",
+ "compatibility_date":"2025-01-28",
+ "workers_dev":false,
+ "preview_urls":false,
+ "triggers":{"crons":["* * * * *"]},
+ "vars":{"AUTOMATION_ENABLED":"no","TKN_RELEASE":"no","FREIGHT_RELEASE":"no"},
+ "d1_databases":[{"binding":"ORDERS","database_name":"artdeco-orders","database_id":"3d616420-f2a0-4bc1-ad5a-bd0b483ec976"}]
+}

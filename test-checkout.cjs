@@ -62,6 +62,8 @@ async function transition(step,extra={}){
  const result=page.waitForResponse(r=>r.url().includes('/api/admin')&&r.request().method()==='POST');
  await page.click('#edit button');assert.equal((await result).status(),200);await page.waitForSelector('#edit button:enabled');console.log(step)
 }
+await page.getByText('↓ Broker sorğusu',{exact:true}).waitFor();
+assert.equal(await page.getByText('↓ TKN istehsal sənədi',{exact:true}).count(),0);
 await transition('offer',{kit:'12000',freight:'1300',other:'700',pay:'https://checkout.example.com/r/test'});
 await page.goto(host+'/en-us/account/');
 await page.waitForSelector('a[href*="checkout.example.com"]');
@@ -72,7 +74,12 @@ await page.goto(host+'/en-us/account/');
 await page.locator('a[href*="drive.google"]').evaluate(a=>{a.addEventListener('click',e=>e.preventDefault());a.click()});
 await page.getByText('Approve drawing',{exact:true}).click();
 await page.locator('#detail h3').first().filter({hasText:'Plan approved|Drawing approved'.split('|')[1]}).waitFor();
-await page.goto(staffURL);await transition('building');await transition('balance');await transition('settled',{receipt:'TEST2',confirm:true});await transition('shipped',{carrier:'Example',tracking:'TEST'});await transition('delivered');
+await page.goto(staffURL);
+const download=page.waitForEvent('download');
+await page.getByText('↓ TKN istehsal sənədi',{exact:true}).click();
+const documentText=fs.readFileSync(await (await download).path(),'utf8');
+assert(documentText.includes(ref)&&documentText.includes('V1')&&documentText.includes('RAL 1013')&&!documentText.includes('test@example.com'));
+await transition('building');await transition('balance');await transition('settled',{receipt:'TEST2',confirm:true});await transition('shipped',{carrier:'Example',tracking:'TEST'});await transition('delivered');
 console.log('PASS end to end',notify.length);
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

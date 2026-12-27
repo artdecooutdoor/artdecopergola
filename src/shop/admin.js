@@ -1,3 +1,4 @@
+import {downloadFiles} from './dispatch.js';
 import {finishPreview,finishBadge} from '../config/finish-preview.js';
 import {models} from './catalog.js';
 import {finishLabel} from '../config/ral.js';
@@ -69,6 +70,7 @@ function setupJob(o){
  for(const item of d.items)list.append(el('p',describe(item)));
  if(job?.total)list.append(el('p','Yekun '+job.total/100+' · Çatdırılma '+job.freight/100+' · Ödənilib '+(job.paid||0)/100+' '+d.currency));
  if(job?.url){const a=el('a','Çertyoj · '+job.version);a.href=job.url;a.target='_blank';a.rel='noreferrer';list.append(a)}
+ downloadFiles(o,list);
  $('facts').append(list);
  const options=allowed(job?.step||'start',d.plan==='split');
  const choose=el('select');choose.name='step';choose.required=true;

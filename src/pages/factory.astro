@@ -42,7 +42,8 @@ async function load(){
  for(const x of d.items){
   const row=add('article','');
   add('strong',x.qty+' × '+(x.model==='louvered-pergola'?'Bioklimatik pergola':'Açılır kapanır pergola'),row);
-  add('p',x.widthMm+' × '+x.depthMm+' mm · Pulver Mat RAL '+x.ral,row);
+  add('p',x.widthMm+' × '+x.depthMm+' mm · Ön net yükseklik (bitmiş zemin – kiriş altı) '+(x.clearHeightMm?x.clearHeightMm+' mm':'teyit gerekli')+' · Pulver Mat RAL '+x.ral,row);
+  if(x.postHeightsMm)add('p','Net yükseklikler (mm) · Önden bakış\n'+['A ön sol','B ön sağ','C arka sol','D arka sağ'].map((label,i)=>label+' '+x.postHeightsMm[i]).join(' · '),row);
   add('small',[x.led&&'LED',x.frontZip&&'Ön ZIP',x.sideGlass&&'İki yan cam'].filter(Boolean).join(' · ')||'Ek aksesuar yok',row)
  }
  if(d.workId)add('p','İş emri '+d.workId);
@@ -73,7 +74,7 @@ async function load(){
  }else{
   field('packing','Her sandık için adet, en × boy × yükseklik (mm), brüt kg ve istif bilgisi','textarea').maxLength=600;
  }
- field('confirm',step==='drawing'?'Ölçüleri kontrol ettim. Bu çizim müşteri onayına gönderilsin.':step==='building'?'Onaylı '+d.version+' çizimini kontrol ettim, üretime alıyorum.':'Üretim ve paketleme tamamlandı.','checkbox').value='yes';
+ field('confirm',step==='drawing'?'Ayak yüksekliklerini, profil kesitini, taban plakalarını, ankrajları ve toplam yüksekliği çizimde kontrol ettim. Bu çizim müşteri onayına gönderilsin.':step==='building'?'Onaylı '+d.version+' çizimini kontrol ettim, üretime alıyorum.':'Üretim ve paketleme tamamlandı.','checkbox').value='yes';
  const submit=add('button',step==='drawing'?'Onaya gönder':step==='building'?'Üretimi kaydet':'Teslime hazır',form);
  form.onsubmit=async e=>{
   e.preventDefault();submit.disabled=true;msg.textContent='Kaydediliyor…';

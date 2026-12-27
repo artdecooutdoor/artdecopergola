@@ -75,6 +75,31 @@ const steps=[
 </div>
 <div class="fields"><label>{t('Width','Largeur')}<input name="width" type="number" required step="any" value="13"/></label><label>{t('Projection','Profondeur')}<input name="depth" type="number" required step="any" value="13"/></label><label>{t('Units','Unités')}<select name="unit"><option value="ft">{t('ft','pi')}</option><option value="m">m</option></select></label></div>
 <small id="limits"></small>
+<div class="clearance">
+<label class="postMode">{t('Post heights','Hauteurs des poteaux')}
+<select name="postMode"><option value="same">{t('Level floor · 1 height','Sol plat · 1 hauteur')}</option><option value="custom">{t('Uneven floor · 4 heights','Sol irrégulier · 4 hauteurs')}</option></select></label>
+<svg class="postPlan" viewBox="0 0 320 154" role="img" aria-label={t('Top view. A and B at front, C and D at back.','Vue de dessus. A et B devant, C et D derrière.')}>
+<path d="M42 32H190V120H42Z" fill="#fafcf7" stroke="#517461" stroke-width="3"/>
+<path d="M61 34V118M79 34V118M97 34V118M115 34V118M133 34V118M151 34V118M169 34V118" stroke="#d5e1d4" stroke-width="6"/>
+{[[42,120,'A'],[190,120,'B'],[42,32,'C'],[190,32,'D']].map(([x,y,l])=><g><circle cx={x} cy={y} r="13" fill="#214b3b"/><text x={x} y={Number(y)+4} fill="white">{l}</text></g>)}
+<g fill="#214b3b"><text x="116" y="18">{t('Back','Arrière')}</text><text x="116" y="146">{t('Front','Avant')}</text>
+<path d="M229 29H299V41H229ZM234 41H245V121H234ZM229 121H250V124H229Z"/>
+<path d="M253 41H270M253 124H270M261 41V124M257 48L261 41L265 48M257 117L261 124L265 117" fill="none" stroke="#214b3b" stroke-width="1.5"/>
+<text x="274" y="87" text-anchor="start">H</text><text x="264" y="146">{t('Side','Côté')}</text></g></svg>
+<div id="corners" hidden>
+{[['B',t('Front right','Avant droit')],['C',t('Back left','Arrière gauche')],['D',t('Back right','Arrière droit')]].map(([code,label])=><label>{code} · {label}<input type="number" step="any" inputmode="decimal" name={'post'+code} disabled/></label>)}
+</div>
+<small id="postSummary" aria-live="polite"></small>
+<details class="postHelp"><summary>{t('How to measure the posts','Comment mesurer les poteaux')}</summary>
+<p>{t('Face the front from outside. Mark each post location. Measure vertically from its finished support surface to the intended beam underside. Use a level reference across the four corners. A lower floor needs a taller post.','Face à la pergola depuis l’extérieur, marquez chaque appui. Mesurez verticalement du sol fini à la sous-face prévue de la poutre. Utilisez un repère de niveau commun. Un appui plus bas nécessite un poteau plus haut.')}</p>
+<p>{t('8 ft 6 in = 8.5 ft. Enter clear heights, not cut lengths. The sketch shows four corners. Final post count, profile, base plates, anchors, roof slope and overall height must be checked on the technical drawing before installation.','8 pi 6 po = 8,5 pi. Indiquez les hauteurs libres, pas les longueurs de coupe. Vérifiez sur le plan le nombre de poteaux, leur section, les platines, les ancrages, la pente et la hauteur totale avant la pose.')}</p>
+</details>
+<label><span id="heightLabel"></span> <span id="heightUnit"></span>
+<input name="height" type="number" inputmode="decimal" required step="any" placeholder="—" aria-describedby="heightHelp heightRead"/></label>
+<div><strong id="heightRead" aria-live="polite"></strong>
+<div class="heightChoices">{[8,8.5,9,10].map(h=><button type="button" data-height={h}>{h} {t('ft','pi')}</button>)}</div></div>
+<small id="heightHelp">{t('Measure from the finished floor to the underside of the beam at each post. The roof extends above it. Height and any extra cost are confirmed in your quote.','Mesurez du sol fini au dessous de la poutre à chaque appui. Le toit dépasse cette hauteur. Le devis confirmera la hauteur et tout supplément.')}</small>
+</div>
 
 <label class="line"><input type="checkbox" name="light"/>{t('Integrated LED lighting','Éclairage DEL intégré')}</label>
 <label class="line"><input type="checkbox" name="zip"/>{t('Front ZIP screen','Store ZIP avant')}</label>

@@ -20,6 +20,8 @@ export function estimate(p){
  if(!Object.hasOwn(markets,p.market)||index<0||!Object.hasOwn(colors,p.color)||!['ft','m'].includes(p.unit)||typeof p.light!=='boolean')return null;
  const metric=p.unit==='m';
  if(![p.width,p.depth].every(x=>Number.isFinite(x)&&x>=(metric?1.8288:6)&&x<=(metric?7.3152:24)))return null;
+ if(p.height!==undefined&&(!Number.isFinite(p.height)||p.height<(metric?1.8288:6)||p.height>(metric?4.2672:14)))return null;
+ if(p.posts!==undefined&&(!Array.isArray(p.posts)||p.posts.length!==3||p.posts.some(h=>!Number.isFinite(h)||h<(metric?1.8288:6)||h>(metric?4.2672:14))))return null;
  const currency=markets[p.market].currency;
  const area=Number((p.width*p.depth*(metric?1:0.3048**2)).toFixed(8));
  const round=n=>Math.round(n*100)/100;

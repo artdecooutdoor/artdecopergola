@@ -15,12 +15,12 @@ for(const key of ['prev','next'])$(key)?.addEventListener('click',()=>{
  img.src='/images/products/'+m.photo+'.webp'; img.alt=m[t('en','fr')][0];
  $('caption').textContent=img.alt+' ↗';$('caption').href='/'+market+'/'+m.slug+'/';
 });
-const read=()=>({...Object.fromEntries(new FormData(form)),zip:fields.zip.checked,glass:fields.glass.checked,market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,light:fields.light.checked,});
+const read=()=>({...Object.fromEntries(new FormData(form)),zip:fields.zip.checked,glass:fields.glass.checked,market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,height:fields.height.valueAsNumber,posts:fields.postMode.value==='custom'?['B','C','D'].map(c=>fields['post'+c].valueAsNumber):undefined,light:fields.light.checked,});
 let unit=fields.unit.value,id,locked=false;
 const sizes=[...form.querySelectorAll('[data-size]')];
 for(const button of sizes)button.onclick=()=>{
  const [w,d]=button.dataset.size.split(',');
- unit=fields.unit.value='ft';
+ fields.unit.value='ft';if(unit!=='ft')update();
  fields.width.value=w;fields.depth.value=d;
  update();
 };
@@ -34,6 +34,12 @@ try{
  else Object.assign(campaign,JSON.parse(sessionStorage.getItem('artdeco-campaign')||'{}'));
 }catch{}
 function track(event){if(!demo&&Array.isArray(window.dataLayer??=[]))window.dataLayer.push({event,market,currency:region.currency,items:cart.map(i=>({item_id:i.model,item_variant:i.color,quantity:i.qty}))})}
+const heights=[...form.querySelectorAll('[data-height]')];
+for(const button of heights)button.onclick=()=>{
+ fields.height.value=Number((+button.dataset.height*(unit==='m'?.3048:1)).toFixed(4));
+ if(viewer)mode(true);
+ update()
+};
 function update(){
  if(locked)return;
  $('cartMessage').textContent='';
@@ -42,13 +48,36 @@ function update(){
  if(unit!==fields.unit.value&&el.value)el.value=Number((el.valueAsNumber*(metric?0.3048:1/0.3048)).toFixed(9));
  el.min=metric?'1.8288':'6';el.max=metric?'7.3152':'24';
  }
+ const custom=fields.postMode.value==='custom';
+ $('corners').hidden=!custom;
+ $('heightLabel').textContent=custom?t('A · Front left','A · Avant gauche'):t('Clear height','Hauteur libre');
+ for(const code of ['B','C','D']){
+  const input=fields['post'+code];
+  input.disabled=!custom;input.required=custom;
+  if(unit!==fields.unit.value&&input.value)input.value=Number((input.valueAsNumber*(metric?.3048:1/.3048)).toFixed(9));
+  input.min=metric?'1.8288':'6';input.max=metric?'4.2672':'14';
+  input.placeholder=metric?'m':t('ft','pi');input.parentElement.firstChild.textContent=input.parentElement.firstChild.textContent.split(' (')[0]+' ('+input.placeholder+')';
+ }
+ const h=fields.height;
+ if(unit!==fields.unit.value&&h.value)h.value=Number((h.valueAsNumber*(metric?.3048:1/.3048)).toFixed(9));
+ h.min=metric?'1.8288':'6';h.max=metric?'4.2672':'14';
  unit=fields.unit.value;
+ $('heightUnit').textContent='('+(metric?'m':t('ft','pi'))+')';
+ const metres=h.valueAsNumber*(metric?1:.3048),inches=Math.round(metres/.0254);
+ $('heightRead').textContent=h.validity.valid?Math.floor(inches/12)+'′ '+inches%12+'″ ≈ '+Math.round(metres*1000)+' mm':t('Preview range ','Plage indicative ')+(metric?'1.8288 – 4.2672 m':'6 – 14 '+t('ft','pi'));
+ for(const b of heights){
+  const value=Number((+b.dataset.height*(metric?.3048:1)).toFixed(4));
+  b.textContent=metric?value+' m':value+' '+t('ft','pi');
+  b.setAttribute('aria-pressed',String(Math.abs(value-h.valueAsNumber)<1e-7))
+ }
  $('limits').textContent=t('Sample range: ','Plage indicative : ')+(metric?'1.8288 – 7.3152 m':'6 – 24 '+t('ft','pi'));
- const p=read(),cost=estimate(p),m=models.find(x=>x.slug===p.model),label=m[t('en','fr')][0];
+ const p=read(),valid=estimate(p),cost=estimate({...p,height:undefined,posts:undefined}),m=models.find(x=>x.slug===p.model),label=m[t('en','fr')][0];
+ const heightsNow=[p.height,...(p.posts||[p.height,p.height,p.height])];
+ $('postSummary').textContent=valid?heightsNow.map((v,i)=>'ABCD'[i]+' · '+Math.round(v*(metric?1000:304.8))+' mm').join('   ').replace(/   C /,'\nC '):t('Enter every required height to add this design.','Renseignez chaque hauteur requise pour ajouter ce modèle.');
  $('finish').textContent=finishLabel(p.color,market);
  showFinish('/images/products/'+m.render,p.color);
  $('render').alt=label+' · '+$('finish').textContent;
- $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+' '+unit:'—')+' • '+finishLabel(p.color,market);
+ $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+(valid?' × '+p.height:'')+' '+unit:'—')+' • '+finishLabel(p.color,market);
  $('total').textContent=cost?(cost.rate?money(cost.total):t('By quote','Sur devis')):'—';
  const bio=p.model===models[0].slug;
  $('priceLabel').textContent=t('Kit estimate','Estimation du kit');
@@ -56,7 +85,7 @@ function update(){
   const [w,d]=button.dataset.size.split(',').map(Number),scale=metric?0.3048:1;
   button.setAttribute('aria-pressed',String(Math.abs(p.width-w*scale)<1e-7&&Math.abs(p.depth-d*scale)<1e-7));
  });
- previewDesign(p);
+ if(cost)previewDesign(valid?p:{...p,height:metric?2.5908:8.5,posts:undefined});
  $('eta').hidden=!bio;
  $('terms').textContent=bio?t('Motorized tilting roof. Crating included.','Toit motorisé à lames orientables. Emballage inclus.')+(p.light?t(' LED quoted separately.',' Éclairage sur devis.'):''):t('Sample rates only.','Tarifs fictifs.');
 
@@ -68,7 +97,7 @@ function update(){
  $('terms').textContent=t('We’ll price the fabric roof to your dimensions.','Le prix de la toile dépend des dimensions choisies.');
  $('breakdown').textContent='';
  }
- $('advance').disabled=!cost;
+ $('advance').disabled=!valid;
 }
 import {kit,describe,priceCart} from './cart.js';
 const storageKey='artdeco-cart-v1-'+region.currency;
@@ -101,7 +130,7 @@ function previewDesign(p){
  if(!estimate(p))return;
  latest=p;draw()
 }
-form.addEventListener('input',e=>{if(viewer&&['glass','zip','light'].includes(e.target.name))mode(true);update()});
+form.addEventListener('input',e=>{if(viewer&&['glass','zip','light','height','postMode','postB','postC','postD'].includes(e.target.name))mode(true);update()});
 update();
 function element(tag,txt,cls){
  const el=document.createElement(tag);el.textContent=txt||'';if(cls)el.className=cls;return el
@@ -111,7 +140,8 @@ const addLabel=$('advance').textContent;
 function design(i=-1){
  editing=i;bag.close();
  if(i>=0){
-  const item=cart[i];unit=item.unit;
+  const item=cart[i];unit=item.unit;fields.height.value=item.height??'';fields.postMode.value=item.posts?'custom':'same';
+  for(const [i,c] of [...'BCD'].entries())fields['post'+c].value=item.posts?.[i]??'';
   for(const k of ['unit','width','depth','color','model'])fields[k].value=item[k];
   for(const k of ['light','glass','zip'])fields[k].checked=item[k];
  }
@@ -136,9 +166,9 @@ function list(){
   row.append(dot,info,element('b',cost.rate?money(cost.total*p.qty):t('By quote','Sur devis')));root.append(row)
  });
  const totals=priceCart(cart,market);
- $('toDetails').disabled=!totals;
+ const missing=cart.some(p=>p.height==null);$('toDetails').disabled=!totals||missing;
  $('subtotal').textContent=totals?.subtotal?t('Priced kits · ','Kits chiffrés · ')+money(totals.subtotal):'';
- $('extra').textContent=totals?[(totals.custom?t('Fabric roofs · by quote','Toiles · sur devis'):''),(totals.extras?t('Accessories · by quote','Accessoires · sur devis'):''),t('Freight, duties, taxes and installation excluded.','Transport, droits, taxes et installation en sus.')].filter(Boolean).join(' / '):'';
+ $('extra').textContent=missing?t('Edit each saved design to add the missing height.','Modifiez chaque modèle pour ajouter la hauteur manquante.'):totals?[(totals.custom?t('Fabric roofs · by quote','Toiles · sur devis'):''),(totals.extras?t('Accessories · by quote','Accessoires · sur devis'):''),t('Freight, duties, taxes and installation excluded.','Transport, droits, taxes et installation en sus.')].filter(Boolean).join(' / '):'';
 }
 function payment(){
  const summary=priceCart(cart,market);
@@ -171,7 +201,7 @@ buyer.elements.plan.onchange=payment;
 bag.addEventListener('cancel',e=>{if(locked)e.preventDefault()});
 form.onsubmit=e=>{
  e.preventDefault();
- const item=kit(read());if(!estimate({...item,market}))return;
+ const item=kit(read());if(!Number.isFinite(item.height)||!estimate({...item,market}))return;
  if(editing>=0&&cart[editing]){item.qty=cart[editing].qty;cart[editing]=item}
  else if(cart.length>=12){$('cartMessage').textContent=t('Cart full. Review your 12 designs.','Panier plein. Vérifiez vos 12 modèles.');go(0);return}
  else cart.push(item);

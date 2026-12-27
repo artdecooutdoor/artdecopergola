@@ -14,7 +14,7 @@ export async function onRequestPost({request,env}) {
  let items,totals;
  if(p&&Object.hasOwn(p,'items')){
   totals=priceCart(p.items,p.market);
-  if(!totals)return reply(422,{error:'cart'});
+  if(!totals||p.items.some(i=>!Number.isFinite(i.height)))return reply(422,{error:'cart'});
   items=p.items.map(kit);
   p={...p,...items[0]};
  }
@@ -34,7 +34,7 @@ export async function onRequestPost({request,env}) {
  if(!env.RESEND_API_KEY)return reply(503,{error:'unavailable'});
  if(!env.ORDERS)return reply(503,{error:'storage'});
  {
-  const details={...(items?{items,subtotal:totals.subtotal,phone:p.phone||'',street:p.street||''}:{}),name:p.name,site:p.site,unload:p.unload,attribution,model:p.model,market:p.market,width:p.width,depth:p.depth,unit:p.unit,color:p.color,light:p.light,
+  const details={...(items?{items,subtotal:totals.subtotal,height:p.height,phone:p.phone||'',street:p.street||''}:{}),name:p.name,site:p.site,unload:p.unload,attribution,model:p.model,market:p.market,width:p.width,depth:p.depth,unit:p.unit,color:p.color,light:p.light,
    town:p.town,postal:p.postal,install:p.install,plan:p.plan,currency:price.currency,total:items?price.total:price.rate?price.total:null};
   const email=p.email.toLowerCase(), json=JSON.stringify(details);
   try {

@@ -13,7 +13,7 @@ let msg,task;
 global.fetch=async(url,opt)=>{msg=JSON.parse(opt.body);return Response.json({id:'test'})};
 const origin='https://artdecopergola.com';
 const call=(data,cookie='',api=onRequest)=>api({env,request:new Request(origin+'/api/'+(api===onRequest?'account':'order'),{method:data?'POST':'GET',headers:{origin,cookie,'content-type':'application/json'},body:data?JSON.stringify(data):undefined}),waitUntil:p=>task=p});
-const order={market:'en-us',postal:'10001',model:'louvered-pergola',width:13,depth:13,unit:'ft',color:'7016',light:true,town:'NYC',plan:'split',install:'self',site:'home',unload:'no',name:'Sample',email:'sample@example.com',consent:true,id:crypto.randomUUID()};
+const order={market:'en-us',postal:'10001',model:'louvered-pergola',width:13,depth:13,height:8.5,unit:'ft',color:'7016',light:true,town:'NYC',plan:'split',install:'self',site:'home',unload:'no',name:'Sample',email:'sample@example.com',consent:true,id:crypto.randomUUID()};
 const first=await call(order,'',onRequestPost);
 assert.equal(first.status,200);
 const {ref}=await first.json();
@@ -77,6 +77,8 @@ assert.equal((await list()).find(o=>o.ref===caRef).events.length,1);
 
 // Multi-kit checkout and the approval gates use actual API handlers and SQLite.
 const cartOrder={...order,id:crypto.randomUUID(),email:'cart@example.com',items:[{...order,qty:2,zip:true,glass:true},{...order,qty:1,color:'8014',model:'retractable-pergola'}]};
+for(const height of [undefined,0,20,'8'])assert.equal((await call({...cartOrder,items:[{...order,height}]},'',onRequestPost)).status,422);
+for(const posts of [[8,9],[8,9,99],null])assert.equal((await call({...cartOrder,items:[{...order,posts}]},'',onRequestPost)).status,422);
 const placed=await call(cartOrder,'',onRequestPost);
 assert.equal(placed.status,200);
 const cartRef=(await placed.json()).ref;
@@ -147,7 +149,7 @@ const portal=async(data,key=bearer,path='/api/factory',cookie='')=>{
 };
 const readJob=async()=>{const r=await portal();assert.equal(r.status,200);const job=await r.json();fseq=job.seq;return job};
 const spec=await readJob();
-assert.equal(spec.items[0].widthMm,3962);
+assert.equal(spec.items[0].widthMm,3962);assert.equal(spec.items[0].clearHeightMm,2591);
 assert.ok(!('email' in spec)&&!('total' in spec));
 assert.equal((await portal({step:'building',workId:'a'})).status,422);
 const drawing={step:'drawing',version:'V1',pdf:new Blob(['%PDF-1.7\n%%EOF'])};

@@ -29,7 +29,7 @@ export function createViewer(canvas){
   const mesh=new T.Mesh(cube,m);mesh.scale.set(w,h,d);mesh.position.set(x,y,z);
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);return mesh;
  }
- let radius=4;
+ let radius=4,center=1.28;
  function draw(){renderer.render(scene,camera)}
  function fit(){
   const a=canvas.clientWidth,b=canvas.clientHeight;
@@ -39,7 +39,7 @@ export function createViewer(canvas){
   orbit.minDistance=dist*.5;orbit.maxDistance=dist*1.7;
   camera.position.sub(orbit.target).setLength(dist).add(orbit.target);orbit.update();draw()
  }
- function reset(){orbit.target.set(0,1.28,0);camera.position.set(5,5.7,7);fit()}
+ function reset(){orbit.target.set(0,center,0);camera.position.set(5,center+4.42,7);fit()}
  orbit.addEventListener('change',draw);
  new ResizeObserver(fit).observe(canvas.parentElement);
  reset();
@@ -56,16 +56,22 @@ export function createViewer(canvas){
  };
  return (p,open)=>{
   group.clear();
-  const s=p.unit==='ft'?.3048:1,w=p.width*s,d=p.depth*s,h=2.55;
+  const s=p.unit==='ft'?.3048:1,w=p.width*s,d=p.depth*s,h=p.height*s+.1225;
+  const legs=[p.height,...(p.posts||Array(3).fill(p.height))].map(v=>v*s);
+  const maxLeg=Math.max(...legs);
+  floor.visible=!p.posts;
+  const mid=h+.1225-(maxLeg+.245)/2;
+  camera.position.y+=mid-center;center=mid;orbit.target.y=center;
   const frame=mat(ral[p.color]),led=mat('#fff3cd',true),roof=mat('#e6e2d7'),seal=mat('#383f3c');
-  const r=Math.hypot(w/2,d/2,h/2);
+  const r=Math.hypot(w/2,d/2,(maxLeg+.245)/2);
   for(const side of [-1,1]){
    const x=side*(w/2-.075),z=side*(d/2-.075);
    for(const sign of [-1,1]){
     const z0=z*sign;
-    box(.15,h,.15,x,h/2,z0,frame);
-    box(.19,.05,.19,x,.025,z0,frame);
-    box(.158,.022,.158,x,.08,z0,seal);
+    const leg=legs[(z0>0?0:2)+(x>0?1:0)],base=h-.1225-leg;
+    box(.15,leg,.15,x,base+leg/2,z0,frame);
+    box(.19,.05,.19,x,base+.025,z0,frame);
+    box(.158,.022,.158,x,base+.08,z0,seal);
    }
    box(w,.245,.15,0,h,z,frame);box(.15,.245,d-.3,x,h,0,frame);
    box(w,.013,.155,0,h+.105,z,frame);box(.155,.013,d-.3,x,h+.105,0,frame);

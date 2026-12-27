@@ -23,3 +23,19 @@ h1,h2,h3{font:400 clamp(44px,5.9vw,110px)/1 Georgia,serif;letter-spacing:-.052em
 .plan select{white-space:normal}
 
 .finishes{min-width:0;margin:0 0 20px}.finish-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:380px}.finish-grid .swatch{display:flex;margin:0;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:6px 0}.finish-grid input{margin:0;padding:0;max-width:100%}.swatch:has(input:checked) span{font-weight:700}
+
+.clearance{display:grid;grid-template-columns:minmax(105px,1fr) 2fr;align-items:end;gap:10px 16px;background:#f1f5ee;padding:14px;margin:14px 0;border-radius:14px}
+.clearance label{min-width:0}.clearance input{width:100%;min-width:0}.clearance small{grid-column:1/-1;line-height:1.5}
+#heightRead{font-size:14px}.heightChoices{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.heightChoices button{font:inherit;font-size:12px;padding:9px 8px;background:white;border:1px solid #c6d1c8;border-radius:8px;cursor:pointer;color:#173d30}
+.heightChoices button[aria-pressed=true]{background:#173d30;color:white}
+@media(max-width:540px){.clearance{grid-template-columns:1fr}.heightChoices button{flex:1}}
+
+.clearance .postMode,.postPlan,#corners,.postHelp{grid-column:1/-1}
+.postPlan{width:100%;max-width:370px;justify-self:center;font:600 12px system-ui;text-anchor:middle}
+#corners:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;order:1}
+#postSummary{order:2;font-weight:600;white-space:pre-line}
+.postHelp{order:4;font-size:14px;line-height:1.5}.postHelp summary{cursor:pointer;font-weight:600}
+#heightHelp{order:3}
+
+#postSummary{white-space:pre-wrap}.clearance #corners:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}.clearance #corners input{padding-inline:7px}@media(max-width:540px){.clearance #corners:not([hidden]){grid-template-columns:1fr}}

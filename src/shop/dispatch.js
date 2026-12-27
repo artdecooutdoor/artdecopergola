@@ -3,7 +3,8 @@ export function manifest(d){
  return d.items.map((item,i)=>{
   const factor=item.unit==='ft'?304.8:1000;
   const widthMm=Math.round(item.width*factor),depthMm=Math.round(item.depth*factor);
-  const row={line:i+1,model:item.model,qty:item.qty,widthMm,depthMm,ral:item.color,led:item.light,frontZip:item.zip,sideGlass:item.glass};
+  const postHeightsMm=item.height?[item.height,...(item.posts||Array(3).fill(item.height))].map(v=>Math.round(v*factor)):null;
+  const row={postHeightsMm,line:i+1,model:item.model,qty:item.qty,widthMm,depthMm,clearHeightMm:item.height?Math.round(item.height*factor):null,ral:item.color,led:item.light,frontZip:item.zip,sideGlass:item.glass};
   if(item.model==='louvered-pergola')row.approxBaseKg=Math.round(item.width*item.depth*(factor/1000)**2*40*item.qty);
   return row
  })
@@ -13,7 +14,8 @@ export function files(o){
  if(!d.items)return [];
  const lines=manifest(d).map((x,i)=>[
   (i+1)+'. '+describe(d.items[i]),
-  '   '+x.widthMm+' × '+x.depthMm+' mm / Pulver Matt RAL '+x.ral,
+  '   '+x.widthMm+' × '+x.depthMm+' mm / Front clear height (net yükseklik) '+(x.clearHeightMm?x.clearHeightMm+' mm':'TBC')+' / Pulver Matt RAL '+x.ral,
+  x.postHeightsMm&&'   A/B front L/R, C/D back L/R · clear heights (mm) '+x.postHeightsMm.join(' / '),
   x.approxBaseKg?'   Estimated base kits only: '+x.approxBaseKg+' kg':''
  ].filter(Boolean).join('\n'));
  const freight=['ARTDECO OUTDOOR · RFQ · '+o.ref,

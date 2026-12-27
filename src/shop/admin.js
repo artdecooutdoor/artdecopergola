@@ -12,8 +12,10 @@ let orders=[],selected='',busy=false;
 for(const [k,v] of Object.entries(stages)){
  fields.stage.add(new Option(v,k));$('filter').add(new Option(v,k));
 }
+const orderRef=new URLSearchParams(location.search).get('ref')||'';
+let target=/^AD-[A-F0-9]{8}-[A-F0-9]{4}$/.test(orderRef)?orderRef:'';
 let token=new URLSearchParams(location.hash.slice(1)).get('access');
-if(token)history.replaceState(null,'',location.pathname);
+if(token)history.replaceState(null,'',location.pathname+location.search);
 window.addEventListener('hashchange',()=>{
  if(new URLSearchParams(location.hash.slice(1)).has('access'))location.reload();
 });
@@ -80,6 +82,13 @@ async function refresh(){
  for(const [name,value] of [['Cəmi',orders.length],['Yeni sorğu',orders.filter(o=>stage(o)==='review').length],['İstehsalda',orders.filter(o=>stage(o)==='building').length],['Yoldadır',orders.filter(o=>stage(o)==='shipped').length],['Gözləyən bildiriş',orders.flatMap(o=>o.events).filter(pending).length]]){
   const item=el('div',name);item.append(el('strong',value));$('stats').append(item);
  }
+ if(target){
+  selected=target;
+  $('filter').value='';
+  $('query').value=target;
+  target='';
+  history.replaceState(null,'',location.pathname);
+ }
  showList();
 }
 async function save(o,p){
@@ -97,7 +106,7 @@ form.onsubmit=e=>{
  if(stage(o)===p.stage&&(!o.events.length||['note','carrier','tracking','eta'].every(k=>(p[k]||'')===(o.events.at(-1)[k]||''))))return notice('Dəyişiklik yoxdur.');
  if(demo||confirm(o.ref+' · '+stages[p.stage]+'\n'+o.email+' ünvanına bildiriş göndərilsin?'))run(()=>save(o,p));
 };
-$('login').onsubmit=e=>{e.preventDefault();run(async()=>{await api({action:'login',email:e.target.elements.email.value});notice('İcazəli ünvan üçün son məktubdakı keçidi açın. Keçid 10 dəqiqə ərzində bir dəfə işləyir. Yeni məktub üçün 2 dəqiqə gözləyin.')})};
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{await api({action:'login',ref:target,email:e.target.elements.email.value});notice('İcazəli ünvan üçün son məktubdakı keçidi açın. Keçid 10 dəqiqə ərzində bir dəfə işləyir. Yeni məktub üçün 2 dəqiqə gözləyin.')})};
 const sync='BroadcastChannel' in window?new BroadcastChannel('artdeco-staff'):null;
 if(sync)sync.onmessage=event=>{
  if(event.data==='logout')location.replace(location.pathname);

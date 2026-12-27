@@ -17,6 +17,9 @@ const order={market:'en-us',postal:'10001',model:'louvered-pergola',width:13,dep
 const first=await call(order,'',onRequestPost);
 assert.equal(first.status,200);
 const {ref}=await first.json();
+assert.equal(msg.to[0],'artdeco.can@gmail.com');
+assert.ok(msg.html.includes('href="https://artdecopergola.com/orders-admin/?ref='+ref+'"'));
+assert.ok(msg.text.includes('RAL 7016'));
 assert.equal((await call(order,'',onRequestPost)).status,200);
 assert.equal((await call({...order,email:'other@example.com'},'',onRequestPost)).status,409);
 assert.equal((await call({...order,email:'other@example.com',id:crypto.randomUUID()},'',onRequestPost)).status,200);
@@ -38,7 +41,8 @@ console.log('PASS: order, duplicate, isolation, single-use link, shipment, logou
 import {onRequest as admin} from './functions/api/admin.js';
 const staff=(p,c='')=>call(p,c,admin);
 assert.equal((await staff(null,cookie)).status,401);
-assert.equal((await staff({action:'login',email:'artdeco.can@gmail.com'})).status,202);
+assert.equal((await staff({action:'login',ref,email:'artdeco.can@gmail.com'})).status,202);
+assert.ok(msg.text.includes('/orders-admin/?ref='+ref+'#access='));
 const loginData={action:'verify',token:msg.text.split('#access=')[1]};
 assert.equal((await call(loginData)).status,401);
 db.exec("CREATE TRIGGER reject_session BEFORE UPDATE OF kind ON kit_access WHEN NEW.kind='staff' BEGIN SELECT RAISE(ABORT,'test write failure'); END;");
@@ -71,3 +75,12 @@ assert.equal((await list()).find(o=>o.ref===caRef).events.length,1);
 assert.equal((await staff({action:'logout'},staffCookie)).status,200);
 assert.equal((await staff(null,staffCookie)).status,401);
 console.log('PASS: staff access, isolation, update, conflict, failure and retry, FR/EN, logout');
+
+for(const color of ['1013','7016','8014','8019','9005','9016']){
+ const res=await call({...order,id:crypto.randomUUID(),color,name:'A <test>'},'',onRequestPost);
+ assert.equal(res.status,200);
+ const data=await res.json();
+ assert.equal(JSON.parse(db.prepare('SELECT details FROM kit_orders WHERE ref=?').get(data.ref).details).color,color);
+ assert.ok(msg.html.includes('A &lt;test&gt;')&&msg.html.includes('RAL '+color)&&msg.text.includes('?ref='+data.ref));
+}
+console.log('PASS: six finishes, storage, work order email and staff link');

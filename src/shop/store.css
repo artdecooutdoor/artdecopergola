@@ -21,3 +21,5 @@ h1,h2,h3{font:400 clamp(44px,5.9vw,110px)/1 Georgia,serif;letter-spacing:-.052em
 .plan{margin:22px 0;padding:20px;border-radius:14px;background:white;overflow-wrap:anywhere}
 .plan h3{margin:0}.plan strong{display:block;padding-top:12px;border-top:1px solid #dae1d9}
 .plan select{white-space:normal}
+
+.finishes{min-width:0;margin:0 0 20px}.finish-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:380px}.finish-grid .swatch{display:flex;margin:0;flex-direction:column;align-items:center;gap:6px;font-size:12px;cursor:pointer;padding:6px 0}.finish-grid input{margin:0;padding:0;max-width:100%}.swatch:has(input:checked) span{font-weight:700}

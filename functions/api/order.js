@@ -1,4 +1,4 @@
-import {markets,estimate} from '../../src/shop/catalog.js';
+import {markets,estimate,models,colors} from '../../src/shop/catalog.js';
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const valid=(x,n)=>typeof x==='string'&&x.trim()!==''&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
 export async function onRequestPost({request,env}) {
@@ -21,7 +21,8 @@ export async function onRequestPost({request,env}) {
  const ref='AD-'+p.id.slice(0,13).toUpperCase();
  if(!['artdecopergola.com','www.artdecopergola.com'].includes(url.hostname))return reply(200,{preview:true,ref,price});
  if(!env.RESEND_API_KEY)return reply(503,{error:'unavailable'});
- if(env.ORDERS){
+ if(!env.ORDERS)return reply(503,{error:'storage'});
+ {
   const details={name:p.name,site:p.site,unload:p.unload,attribution,model:p.model,market:p.market,width:p.width,depth:p.depth,unit:p.unit,color:p.color,light:p.light,
    town:p.town,postal:p.postal,install:p.install,plan:p.plan,currency:price.currency,total:price.rate?price.total:null};
   const email=p.email.toLowerCase(), json=JSON.stringify(details);
@@ -30,18 +31,29 @@ export async function onRequestPost({request,env}) {
    if(!record)return reply(409,{error:'conflict'});
   }catch{return reply(503,{error:'storage'})}
  }
- const text=[
-  'Non-binding quote request '+ref,p.name,p.email,p.market+' / '+p.town+' / '+p.postal,
-  p.model,p.width+' × '+p.depth+' '+p.unit,'RAL '+p.color,'LED: '+p.light,
-  price.rate?'Kit estimate including crating, excluding LED: '+price.currency+' '+price.total:'Custom quote required',
-  'Installation: '+(p.install??'unsure'),
-  'Payment preference only: '+(p.plan==='split'?'50% after approval / 50% before dispatch':p.plan==='full'?'Full after approval':'Unspecified'),
-  'Delivery: '+p.site+' / unloading equipment: '+p.unload,
-  'Check drawings and site loads, Mersin and Istanbul freight, duties, unloading, tax, timing and payment eligibility before quoting. No payment taken.',
+ const link='https://artdecopergola.com/orders-admin/?ref='+ref;
+ const model=models.find(x=>x.slug===p.model).en[0];
+ const subject='ArtDeco · İş əmri '+ref+' · '+model+' · RAL '+p.color;
+ const lines=[
+  'Qiymət təklifi hazırla · '+ref,
+  'Ödəniş alınmayıb. İstehsala başlamayın.',
+  'Müştəri — '+p.name+' · '+p.email,
+  'Çatdırılma — '+markets[p.market].country+' · '+p.town+' · '+p.postal+' · '+p.market,
+  'Model — '+model+' · '+p.width+' × '+p.depth+' '+p.unit,
+  'Profil — Pulver Matt · RAL '+p.color+' · '+colors[p.color][1],
+  'LED — '+(p.light?'bəli, ayrıca hesabla':'xeyr'),
+  price.rate?'Sandıq daxil ilkin qiymət — '+price.currency+' '+price.total:'Fərdi qiymət hesabla',
+  'Montaj — '+({self:'müştəri',local:'yerli usta'}[p.install]||'dəqiqləşdirilməlidir'),
+  'Ödəniş seçimi — '+(p.plan==='split'?'50% + 50%':p.plan==='full'?'100%':'dəqiqləşdirilməlidir'),
+  'Ünvan növü — '+(p.site==='home'?'yaşayış':'kommersiya')+' · Boşaltma avadanlığı — '+({yes:'var',no:'yoxdur',unknown:'bilinmir'}[p.unload]),
+  'Çertyoj, yük tələbləri, nəqliyyat, gömrük, boşaltma, vergi, müddət və ödəniş şərtlərini yoxlayın.',
   ...attribution
- ].join('\n');
+ ];
+ const text=[...lines,'Sifarişi aç',link].join('\n');
+ const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const html='<div style="font:16px/1.5 Arial;color:#193127;max-width:600px"><h2>'+escape(lines[0])+'</h2><p>'+lines[1]+'</p><a style="display:inline-block;padding:12px 20px;border-radius:8px;background:#203e2a;color:white;text-decoration:none" href="'+link+'">Sifarişi aç →</a>'+lines.slice(2).map(line=>'<p>'+escape(line)+'</p>').join('')+'</div>';
  try {
- const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'order-'+p.id},body:JSON.stringify({from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],reply_to:p.email,subject:'ArtDeco | '+ref+' | '+p.market+' | '+p.model,text})});
+ const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'order-'+p.id},body:JSON.stringify({from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],reply_to:p.email,subject,text,html})});
  if(!res.ok||!(await res.json()).id) return reply(502,{error:'delivery'});
  return reply(200,{ref,price,account:!!env.ORDERS});
  }catch{return reply(502,{error:'delivery'})}

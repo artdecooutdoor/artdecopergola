@@ -61,14 +61,15 @@ const steps=[
 <p id="spec"></p><small>{t('Finish preview only. Dimensions are shown in the summary.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
 </div>
 <form id="order">
+<fieldset class="finishes"><legend>{t('Frame finish','Finition')} · <span id="finish" aria-live="polite"></span></legend>
+<div class="finish-grid">{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]+' RAL '+code} style={'background:'+c[0]}/><span>{code}</span></label>)}</div></fieldset>
 <label>{t('Roof system','Type de toit')}<select name="model">{models.map(m=><option value={m.slug} selected={sel===m}>{info(m)[0]}</option>)}</select></label>
 <div class="sizes" role="group" aria-label={t('Popular sizes in feet','Dimensions populaires en pieds')}>
 {[[10,12],[13,13],[12,16]].map(([w,d])=><button type="button" data-size={w+','+d}>{w} × {d} {t('ft','pi')}</button>)}
 </div>
 <div class="fields"><label>{t('Width','Largeur')}<input name="width" type="number" required step="any" value="13"/></label><label>{t('Projection','Profondeur')}<input name="depth" type="number" required step="any" value="13"/></label><label>{t('Units','Unités')}<select name="unit"><option value="ft">{t('ft','pi')}</option><option value="m">m</option></select></label></div>
 <small id="limits"></small>
-<fieldset><legend>{t('Frame finish','Finition')} · <span id="finish"></span></legend>
-{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]+' RAL '+code} style={'background:'+c[0]}/></label>)}</fieldset>
+
 <label class="line"><input type="checkbox" name="light"/>{t('Integrated LED lighting','Éclairage DEL intégré')}</label>
 <div class="estimate"><div><span id="priceLabel">{t('Estimate','Estimation')}</span> <b id="total" aria-live="polite"></b></div>
 <small id="breakdown"></small>

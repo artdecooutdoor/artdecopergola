@@ -64,7 +64,7 @@ export async function onRequest({request,env}){
    if(!guard.meta.changes)return reply(202);
    const secret=key(),digest=await hash(secret);
    await sql("INSERT INTO kit_access VALUES(?,?,'staff-link',?)",digest,owner,now+600).run();
-   await send(env,owner,'ArtDeco · İdarəetmə panelinə giriş','Bu şəxsi keçid 10 dəqiqə ərzində bir dəfə işləyir. Keçidi paylaşmayın. Sorğunu siz göndərməmisinizsə, məktubu nəzərə almayın.\n\n'+url.origin+'/orders-admin/#access='+secret,'staff-'+digest);
+   await send(env,owner,'ArtDeco · İdarəetmə panelinə giriş','Bu şəxsi keçid 10 dəqiqə ərzində bir dəfə işləyir. Keçidi paylaşmayın. Sorğunu siz göndərməmisinizsə, məktubu nəzərə almayın.\n\n'+url.origin+'/orders-admin/'+(typeof p.ref==='string'&&/^AD-[A-F0-9]{8}-[A-F0-9]{4}$/.test(p.ref)?'?ref='+p.ref:'')+'#access='+secret,'staff-'+digest);
    return reply(202);
   }
   if(p.action==='verify'){

@@ -1,3 +1,5 @@
+import {finishPreview} from '../config/finish-preview.js';
+const showFinish=finishPreview(document.getElementById('render'));
 import {markets,models,colors,estimate} from './catalog.js';
 const $=id=>document.getElementById(id), market=document.body.dataset.market, region=markets[market], fr=market==='fr-ca', t=(a,b)=>fr?b:a;
 const form=$('order'), fields=form.elements, money=n=>new Intl.NumberFormat(region.lang,{style:'currency',currency:region.currency,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
@@ -36,9 +38,8 @@ function update(){
  unit=fields.unit.value;
  $('limits').textContent=t('Sample range: ','Plage indicative : ')+(metric?'1.8288 – 7.3152 m':'6 – 24 '+t('ft','pi'));
  const p=read(),cost=estimate(p),m=models.find(x=>x.slug===p.model),label=m[t('en','fr')][0];
- $('finish').textContent=colors[p.color][fr?2:1]+' · RAL '+p.color;
- const src='/images/products/'+m.render+'/RAL'+p.color+'.webp';
- if($('render').getAttribute('src')!==src)$('render').src=src;
+ $('finish').textContent='Pulver Matt · '+colors[p.color][fr?2:1]+' · RAL '+p.color;
+ showFinish('/images/products/'+m.render,p.color);
  $('render').alt=label+' · '+$('finish').textContent;
  $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+' '+unit:'—')+' • RAL '+p.color;
  $('total').textContent=cost?(cost.rate?money(cost.total):t('By quote','Sur devis')):'—';

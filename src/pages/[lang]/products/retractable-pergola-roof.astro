@@ -35,7 +35,7 @@ const t = useTranslations(lang);
 			buttonHref={`/${lang}/contact`}
 			buttonVariant="premium"
 		/>
-	
+
 		<!-- PERGOLA CONFIGURATOR SECTION -->
 		<div class="main-container">
 			<!-- HEADER -->
@@ -57,7 +57,7 @@ const t = useTranslations(lang);
 						<p id="model-desc" class="structural-desc">
 							{t('retractablePergolaRoof.barToneDesc')}
 						</p>
-						
+
 						<div id="component-list" class="grid-cards">
 							<!-- Component Cards Injected via JS -->
 						</div>
@@ -132,7 +132,7 @@ const t = useTranslations(lang);
 						<span>{t('retractablePergolaRoof.colorOptionsTitle')}</span>
 					</h2>
 				</div>
-				
+
 				<div class="co-desc-wrapper">
 					<p class="co-description">
 						{t('retractablePergolaRoof.colorDesc')}
@@ -140,7 +140,7 @@ const t = useTranslations(lang);
 				</div>
 
 				<div class="co-swatches-wrapper">
-					<div id="swatch-list" class="co-swatches-container"></div>
+					<div id="swatch-list" class="co-swatches-container"></div><div id="finish-label" role="status" style="margin-top:1rem;text-align:center;font-weight:600"></div>
 				</div>
 
 				<div class="co-btn-wrapper">
@@ -155,7 +155,7 @@ const t = useTranslations(lang);
 			</section>
 
 		</div>
-	
+
 </Layout>
 
 <script is:inline define:vars={{ 
@@ -260,54 +260,12 @@ const t = useTranslations(lang);
 		}
 	};
 
-	// 2. Color Data
-	const ralColors = [
-		{ code: '9016', hex: '#F7F9F9', text: '#3E464C', border: '#DCE0E0' },
-		{ code: '1013', hex: '#EBE2CD', text: '#3E464C', border: '#D0C4A8' },
-		{ code: '8014', hex: '#4F3D35', text: '#D1D9D1', border: '#5A483E' },
-		{ code: '8019', hex: '#3E3230', text: '#D1D9D1', border: '#5D4B48' },
-		{ code: '9005', hex: '#1C1C1C', text: '#D1D9D1', border: '#444444' },
-		{ code: '7016', hex: '#31373D', text: '#D1D9D1', border: '#5D676E' }
-	];
-
-	const colorImages = {
-		'baritone': {
-			'9016': '/images/products/retractable-pergola-roof/baritone/RAL9016.webp',
-			'1013': '/images/products/retractable-pergola-roof/baritone/RAL1013.webp',
-			'8014': '/images/products/retractable-pergola-roof/baritone/RAL8014.webp',
-			'8019': '/images/products/retractable-pergola-roof/baritone/RAL8019.webp',
-			'9005': '/images/products/retractable-pergola-roof/baritone/RAL9005.webp',
-			'7016': '/images/products/retractable-pergola-roof/baritone/RAL7016.webp'
-		},
-		'tenor': {
-			'9016': '/images/products/retractable-pergola-roof/tenor/RAL9016.webp',
-			'1013': '/images/products/retractable-pergola-roof/tenor/RAL1013.webp',
-			'8014': '/images/products/retractable-pergola-roof/tenor/RAL8014.webp',
-			'8019': '/images/products/retractable-pergola-roof/tenor/RAL8019.webp',
-			'9005': '/images/products/retractable-pergola-roof/tenor/RAL9005.webp',
-			'7016': '/images/products/retractable-pergola-roof/tenor/RAL7016.webp'
-		},
-		'soprano': {
-			'9016': '/images/products/retractable-pergola-roof/soprano/RAL9016.webp',
-			'1013': '/images/products/retractable-pergola-roof/soprano/RAL1013.webp',
-			'8014': '/images/products/retractable-pergola-roof/soprano/RAL8014.webp',
-			'8019': '/images/products/retractable-pergola-roof/soprano/RAL8019.webp',
-			'9005': '/images/products/retractable-pergola-roof/soprano/RAL9005.webp',
-			'7016': '/images/products/retractable-pergola-roof/soprano/RAL7016.webp'
-		},
-		'alto': {
-			'9016': '/images/products/retractable-pergola-roof/alto/RAL9016.webp',
-			'1013': '/images/products/retractable-pergola-roof/alto/RAL1013.webp',
-			'8014': '/images/products/retractable-pergola-roof/alto/RAL8014.webp',
-			'8019': '/images/products/retractable-pergola-roof/alto/RAL8019.webp',
-			'9005': '/images/products/retractable-pergola-roof/alto/RAL9005.webp',
-			'7016': '/images/products/retractable-pergola-roof/alto/RAL7016.webp'
-		}
-	};
-
-	// State
+	import {mountFinishes} from '../../../config/finish-preview.js';
+    const finishFolder=(model:string)=>'/images/products/retractable-pergola-roof/'+model;
+    let changeFinish:(folder:string)=>void;
+    // State
 	let currentModel = 'baritone';
-	let currentColor = '9016';
+
 
 	// DOM Elements
 	const modelSelector = document.getElementById('model-selector');
@@ -321,8 +279,8 @@ const t = useTranslations(lang);
 
 	function init() {
 		renderModelSelector();
-		renderColorSwatches();
-		
+		changeFinish=mountFinishes(productDisplay,colorSwatchList,document.getElementById('finish-label'),finishFolder(currentModel));
+
 		// Initial Render
 		selectModel('baritone');
 	}
@@ -354,7 +312,7 @@ const t = useTranslations(lang);
 		const data = models[key as keyof typeof models];
 		titleEl!.textContent = data.name;
 		descEl!.textContent = data.desc;
-		
+
 		diagramImg!.style.opacity = '0';
 		setTimeout(() => {
 			diagramImg!.src = data.diagram;
@@ -362,7 +320,7 @@ const t = useTranslations(lang);
 		}, 200);
 
 		renderStructuralDetails(data);
-		updateColorImage(currentModel, currentColor);
+		changeFinish(finishFolder(currentModel));
 	}
 
 	/* 
@@ -375,7 +333,7 @@ const t = useTranslations(lang);
 			const el = document.createElement('div');
 			el.className = 'card';
 			el.dataset.id = c.id; 
-			
+
 			el.innerHTML = `
 				<div class="card-meta">
 					<div class="card-id">${c.id}</div>
@@ -401,9 +359,9 @@ const t = useTranslations(lang);
 			el.dataset.id = m.id;
 			el.style.left = m.x + '%';
 			el.style.top = m.y + '%';
-			
+
 			el.innerHTML = `<div class="tooltip">${tooltipText}</div>`;
-			
+
 			el.addEventListener('mouseenter', () => highlightCard(m.id, true));
 			el.addEventListener('mouseleave', () => highlightCard(m.id, false));
 
@@ -421,7 +379,7 @@ const t = useTranslations(lang);
 			}
 		}
 	}
-	
+
 	function highlightCard(id: number, isActive: boolean) {
 		const card = compListEl!.querySelector(`.card[data-id="${id}"]`);
 		if(card) {
@@ -436,55 +394,6 @@ const t = useTranslations(lang);
 	/* 
 	 * LOGIC: COLOR OPTIONS
 	 */
-	function renderColorSwatches() {
-		colorSwatchList!.innerHTML = '';
-		ralColors.forEach((color, index) => {
-			const btn = document.createElement('button');
-			btn.className = 'co-swatch';
-			if(index === 0) btn.classList.add('selected'); 
-			
-			btn.style.backgroundColor = color.hex;
-			btn.style.borderColor = color.border;
-			btn.style.color = color.text;
-
-			const label = document.createElement('span');
-			label.className = 'co-swatch-label';
-			label.textContent = `RAL ${color.code}`;
-			btn.appendChild(label);
-
-			btn.addEventListener('click', () => {
-				selectColor(color.code, btn);
-			});
-
-			colorSwatchList!.appendChild(btn);
-		});
-	}
-
-	function selectColor(code: string, btn: HTMLButtonElement) {
-		if(currentColor === code) return;
-		currentColor = code;
-		document.querySelectorAll('.co-swatch').forEach(b => b.classList.remove('selected'));
-		btn.classList.add('selected');
-		updateColorImage(currentModel, currentColor);
-	}
-
-	function updateColorImage(modelKey: string, colorCode: string) {
-		let src = '';
-		if (colorImages[modelKey as keyof typeof colorImages] && colorImages[modelKey as keyof typeof colorImages]![colorCode]) {
-			src = colorImages[modelKey as keyof typeof colorImages]![colorCode];
-		} else {
-			src = 'https://via.placeholder.com/800x800?text=No+Image';
-		}
-
-		productDisplay!.style.opacity = '0';
-		setTimeout(() => {
-			productDisplay!.src = src;
-			productDisplay!.onload = () => {
-				productDisplay!.style.opacity = '1';
-			};
-		}, 200);
-	}
-
 	// Run on page load
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', init);

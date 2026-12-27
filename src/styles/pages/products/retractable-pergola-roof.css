@@ -578,7 +578,7 @@
 
     .co-swatches-container {
         display: grid;
-        grid-template-columns: repeat(6, 0.1fr);
+        grid-template-columns: repeat(6, minmax(0,1fr));
         gap: 8px;
         width: 100%;
         max-width: 360px;
@@ -590,7 +590,7 @@
     }
     
     .co-swatch {
-        width: 48px;
+        width: clamp(32px, 11vw, 48px);
         height: 115px;
         border-width: 4px;
         border-radius: 16px;

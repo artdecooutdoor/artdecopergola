@@ -273,16 +273,17 @@
     /* Grid layout for mobile: 6 columns */
     .co-swatches-container {
         display: grid;
-        grid-template-columns: repeat(6, 0.1fr);
+        grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 8px;
         justify-items: center;
         width: 100%;
         max-width: 360px;
+        padding-inline: 0;
     }
     
     /* Reduced swatch size for mobile */
     .co-swatch {
-        width: 48px;
+        width: clamp(32px, 11vw, 48px);
         height: 115px;
         border-width: 4px;
         border-radius: 16px;

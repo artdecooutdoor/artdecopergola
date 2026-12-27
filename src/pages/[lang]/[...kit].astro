@@ -57,7 +57,7 @@ const steps=[
 <section id="design" class="block">
 <div class="tag">{model?'01':'02'} &nbsp; / &nbsp; {t('Configurator','Configurateur')} · {market.currency}</div><h2>{t('Make it yours.','À votre mesure.')}</h2>
 <div class="pair config"><div class="preview">
-<img id="render" src={'/images/products/'+sel.render+'/RAL7016.webp'} alt={name} loading="lazy"/>
+<img id="render" style="opacity:0" alt={name} loading="lazy"/>
 <p id="spec"></p><small>{t('Finish preview only. Dimensions are shown in the summary.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
 </div>
 <form id="order">
@@ -68,7 +68,7 @@ const steps=[
 <div class="fields"><label>{t('Width','Largeur')}<input name="width" type="number" required step="any" value="13"/></label><label>{t('Projection','Profondeur')}<input name="depth" type="number" required step="any" value="13"/></label><label>{t('Units','Unités')}<select name="unit"><option value="ft">{t('ft','pi')}</option><option value="m">m</option></select></label></div>
 <small id="limits"></small>
 <fieldset><legend>{t('Frame finish','Finition')} · <span id="finish"></span></legend>
-{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]} style={'background:'+c[0]}/></label>)}</fieldset>
+{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]+' RAL '+code} style={'background:'+c[0]}/></label>)}</fieldset>
 <label class="line"><input type="checkbox" name="light"/>{t('Integrated LED lighting','Éclairage DEL intégré')}</label>
 <div class="estimate"><div><span id="priceLabel">{t('Estimate','Estimation')}</span> <b id="total" aria-live="polite"></b></div>
 <small id="breakdown"></small>

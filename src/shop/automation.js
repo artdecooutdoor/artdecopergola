@@ -65,13 +65,13 @@ export async function synchronize(env,ref,notify){
   const job=await ask(env,'factory','produce',o,{items,version:prev.version,drawing:prev.url,approvedAt:last.created});
   if(job?.accepted!==true||job.version!==prev.version||!clean(job.workId))return false;
   p={step:'building',workId:job.workId};
- }else if(step==='building'&&split){
+ }else if(['building','ready'].includes(step)&&split){
   if(!prev.workId)return false;
   const ready=await ask(env,'factory','ready',o,{workId:prev.workId});
   if(ready?.ready!==true||ready.workId!==prev.workId)return false;
   invoice=await getPay(prev.total-prev.paid);if(!invoice||invoice.invoice===prev.invoice)return false;
   p={step:'balance',pay:invoice.url};
- }else if(step==='settled'||(step==='building'&&!split)){
+ }else if(step==='settled'||(['building','ready'].includes(step)&&!split)){
   if(prev.paid!==prev.total||!prev.workId||!prev.rate||!d.street||!d.phone||env.FREIGHT_RELEASE!=='yes')return false;
   const ready=await ask(env,'factory','ready',o,{workId:prev.workId});
   if(ready?.ready!==true||ready.workId!==prev.workId)return false;
@@ -83,7 +83,7 @@ export async function synchronize(env,ref,notify){
   if(proof?.delivered!==true||proof.tracking!==last.tracking)return false;
   p={step:'delivered'};
  }else return false;
- const change=transition(d,prev,p,env);
+ const change=transition(d,step==='building'?{...prev,step:'ready'}:prev,p,env);
  if(!change)return false;
  const {job,stage}=change;
  if(invoice){job.invoice=invoice.invoice;job.expires=invoice.expires}

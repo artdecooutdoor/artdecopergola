@@ -1,5 +1,5 @@
 import {decode,encode} from '../../src/shop/workflow.js';
-import {notify} from './admin.js';
+import {notify,invite} from './admin.js';
 const live = new Set(['artdecopergola.com','www.artdecopergola.com']);
 const cookie = '__Host-artdeco';
 const reply = (status, body={}, extra={}) => Response.json(body,{status,headers:{'Cache-Control':'private, no-store',...extra}});
@@ -27,7 +27,7 @@ export async function onRequest({request,env,waitUntil}) {
    return reply(200,{email:user.email,orders:results.map(row=>{
     const {attribution,...details}=JSON.parse(row.details);
     return {...row,details,events:events.results.filter(e=>e.ref===row.ref).map(e=>{const event=decode(e);if(event.job){
-     for(const key of ['receipt','invoice','rate','workId'])delete event.job[key];
+     for(const key of ['receipt','invoice','rate','workId','packing'])delete event.job[key];
      if(event.job.expires&&event.job.expires<=now)delete event.job.pay;
     }return event})};
    })});
@@ -46,7 +46,9 @@ export async function onRequest({request,env,waitUntil}) {
    if(!event)return reply(409);
    await notify(sql,env,event.seq).catch(()=>null);
    if(env.RESEND_API_KEY){
-    const message={from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],subject:'ArtDeco · '+data.ref+' · '+(ok?'Çertyoj təsdiqləndi':'Düzəliş istənildi'),text:'https://artdecopergola.com/orders-admin/?ref='+data.ref+'\n'+prev.job.version};
+    const factory=await sql("SELECT email FROM kit_access WHERE kind=? AND expires>unixepoch() ORDER BY rowid DESC LIMIT 1",'factory:'+data.ref).first();
+    const alerted=factory&&await invite(sql,env,data.ref,factory.email,event.seq,true).catch(()=>false);
+    const message={from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ORDER_ADMIN_EMAIL||env.ADMIN_EMAIL||'artdeco.can@gmail.com'],subject:'ArtDeco · '+data.ref+' · '+(ok?'Çertyoj təsdiqləndi':'Düzəliş istənildi'),text:(factory&&!alerted?'TKN notification failed. Please resend.\n':'')+'https://artdecopergola.com/orders-admin/?ref='+data.ref+'\n'+prev.job.version};
     waitUntil(fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'drawing-'+event.seq},body:JSON.stringify(message)}).catch(()=>{}))
    }
    return reply(200,{});

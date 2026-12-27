@@ -29,3 +29,9 @@ Require the carrier to confirm the final street address, import terms, unloading
 ## Operations
 
 Run node test-automation.mjs and node test-account.mjs. After the site build, run node test-checkout.cjs with Playwright installed. For a staging deployment, supply RESEND_API_KEY, FROM_EMAIL, AUTOMATION_FROM (UTC Unix seconds), approved PAYMENT_HOSTS and the three bindings. The default configuration has no bindings to partners. Enable AUTOMATION_ENABLED only for new orders after testing. TKN_RELEASE and FREIGHT_RELEASE are separate opt-ins for external commitments. The worker polls five orders per minute. Review adapter exceptions, aged jobs and delivery failures. Turn off the release switches and reconcile existing provider work before switching to manual operations.
+
+## Factory portal (Pages, independent of the scheduled Worker)
+
+The owner can enable automatic invitations in orders-admin by saving a verified TKN mailbox. Leave empty to disable future invitations. Existing invitations can be revoked individually. For paid cart orders the first payment confirmation triggers the invitation. Check the active recipient in each order and reissue a failed or expired invitation manually. Revisions and approvals rotate the 30-day private per-order link. Treat this link as a credential. Do not use the portal and a factory service adapter for the same orders.
+
+The factory submits reviewed PDFs up to 1.8 MB, records production against the approved version and provides packing information before the balance or dispatch. PDFs use a lazily created kit_pdf D1 table. Files persist with the order. Keep access limited to trusted staff and verified partners. Use the manual admin workflow for exceptions. The portal does not operate machinery or connect to a factory ERP.

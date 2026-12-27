@@ -15,6 +15,7 @@ export const steps={
  drawing:['Drawing ready','Plan disponible','Çertyoj hazırdır'],
  revise:['Revision requested','Modification demandée','Düzəliş istənildi'],
  approved:['Drawing approved','Plan validé','Çertyoj təsdiqləndi'],
+ ready:['Packed and ready for pickup','Emballée et prête pour enlèvement','Qablaşdırılıb, təhvilə hazırdır'],
  building:['In production','En fabrication','İstehsalda'],
  balance:['Balance due','Solde à régler','Qalıq ödəniş'],
  settled:['Paid in full','Solde réglé','Tam ödənildi'],
@@ -23,7 +24,7 @@ export const steps={
  cancelled:['Cancelled','Annulée','Ləğv edildi']
 };
 export function allowed(step,split){
- const next={start:['offer'],offer:['offer','paid'],paid:['drawing'],drawing:['drawing'],revise:['drawing'],approved:['building'],building:[split?'balance':'shipped'],balance:['settled'],settled:['shipped'],shipped:['shipped','delivered']}[step]||[];
+ const next={start:['offer'],offer:['offer','paid'],paid:['drawing'],drawing:['drawing'],revise:['drawing'],approved:['building'],building:['ready'],ready:[split?'balance':'shipped'],balance:['settled'],settled:['shipped'],shipped:['shipped','delivered']}[step]||[];
  return next.length?[...next,'cancelled']:[];
 }
 function link(url,hosts){
@@ -66,5 +67,5 @@ export function transition(d,prev,p,env){
  }
  if(step==='shipped'&&(!p.carrier?.trim()||!p.tracking?.trim()||job.paid!==job.total))return null;
  if(step==='cancelled'){delete job.pay;job.due=0}
- return {job,stage:({offer:'quoted',paid:'quoted',drawing:'quoted',balance:'building',settled:'building'})[step]||step}
+ return {job,stage:({offer:'quoted',paid:'quoted',drawing:'quoted',ready:'building',balance:'building',settled:'building'})[step]||step}
 }

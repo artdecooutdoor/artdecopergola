@@ -71,6 +71,28 @@ function setupJob(o){
  if(job?.total)list.append(el('p','Yekun '+job.total/100+' · Çatdırılma '+job.freight/100+' · Ödənilib '+(job.paid||0)/100+' '+d.currency));
  if(job?.url){const a=el('a','Çertyoj · '+job.version);a.href=job.url;a.target='_blank';a.rel='noreferrer';list.append(a)}
  downloadFiles(o,list);
+ if(job?.workId)list.append(el('p','TKN · '+job.workId));
+ if(job?.packing)list.append(el('p','Sandıqlar · '+job.packing));
+ if(!demo){
+  const action=(label,fn)=>{
+   const b=el('button',label);b.type='button';b.style.cssText='margin:8px 8px 8px 0;padding:10px 16px;border:0;border-radius:8px;background:#21483d;color:white;cursor:pointer';
+   b.onclick=fn;list.append(b);
+  };
+  const manage=(action,email)=>run(async()=>{
+   await api({action,email,ref:o.ref,seq:o.events.at(-1).seq});
+   await refresh();notice(action==='invite'?'TKN dəvətini poçt xidməti qəbul etdi.':'Giriş bağlandı.');
+  });
+  if(o.factory){
+   list.append(el('p','TKN · '+o.factory.email+' · '+date(o.factory.expires)+' tarixinədək'));
+   action('Girişi bağla',()=>{if(confirm('Bu sifariş üçün bütün TKN keçidləri bağlansın?'))manage('revoke')});
+  }
+  if(['paid','drawing','revise','approved','building'].includes(job?.step)){
+   action(o.factory?'Dəvəti yenilə':'TKN portalına dəvət et',()=>{
+    const email=prompt('TKN-nin təsdiqlənmiş iş e-poçtu',o.factory?.email||'')?.trim();
+    if(email&&confirm(o.ref+' · '+email+'\n30 günlük giriş göndərilsin? Çertyoj qərarları bu ünvana avtomatik göndəriləcək. Təsdiqdən sonra zavod istehsalı qeyd edə bilər.'))manage('invite',email);
+   })
+  }
+ }
  $('facts').append(list);
  const options=allowed(job?.step||'start',d.plan==='split');
  const choose=el('select');choose.name='step';choose.required=true;
@@ -152,8 +174,22 @@ function details(o){
  $('events').append(el('small','Sorğu alındı · '+date(o.created)));
 }
 fields.stage.onchange=()=>$('ship').hidden=fields.stage.value!=='shipped';
+const supplier=el('button');
+supplier.type='button';
+supplier.style.cssText='display:block;padding:12px 16px;border-radius:8px;border:1px solid #aac0b6;background:white;color:#193d32;margin:14px 0;cursor:pointer;overflow-wrap:anywhere;max-width:100%';
+if(!demo)$('stats').after(supplier);
+function contact(email){
+ supplier.textContent='TKN · '+(email||'Avtomatik dəvəti qur');
+ supplier.onclick=()=>{
+  const input=prompt('TKN-nin təsdiqlənmiş ünvanı. Avtomatik dəvəti dayandırmaq üçün boş saxlayın.',email);
+  if(input===null)return;
+  const address=input.trim();
+  if(!confirm(address?address+' ünvanına bundan sonra hər yeni ödənişi təsdiqlənmiş sifariş üçün giriş və çertyoj qərarları göndərilsin?':'Yeni avtomatik dəvətlər dayandırılsın? Mövcud girişləri ayrıca bağlaya bilərsiniz.'))return;
+  run(async()=>{await api({action:'supplier',email:address});await refresh();notice('TKN ayarları saxlandı.')})
+ }
+}
 async function refresh(){
- if(!demo){const data=await api();orders=data.orders;paymentEnabled=data.paymentEnabled}
+ if(!demo){const data=await api();orders=data.orders;contact(data.supplier);paymentEnabled=data.paymentEnabled}
  $('app').hidden=true;$('login').hidden=$('verify').hidden=true;
  $('logout').hidden=demo;$('app').hidden=false;$('stats').replaceChildren();
  for(const [name,value] of [['Cəmi',orders.length],['Yeni sorğu',orders.filter(o=>stage(o)==='review').length],['İstehsalda',orders.filter(o=>stage(o)==='building').length],['Yoldadır',orders.filter(o=>stage(o)==='shipped').length],['Gözləyən bildiriş',orders.flatMap(o=>o.events).filter(pending).length]]){

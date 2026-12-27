@@ -10,6 +10,8 @@ const host='https://artdecopergola.com';
 
 const db=new (require('node:sqlite').DatabaseSync)(':memory:');db.exec(fs.readFileSync('orders.sql','utf8'));
 const env={RESEND_API_KEY:'mock',PAYMENT_HOSTS:'checkout.example.com',ORDERS:{prepare(q){const s=db.prepare(q);return {bind:(...a)=>({first:()=>s.get(...a),run:()=>({meta:s.run(...a)}),all:()=>({results:s.all(...a)})})}}}};
+db.prepare("INSERT INTO kit_access VALUES('factory-default','tkn@example.com','supplier',253402300799)").run();
+const {onRequest:factory}=await import('./functions/api/factory.js');
 const notify=[];global.fetch=async (url,opt)=>{notify.push(JSON.parse(opt.body));return Response.json({id:'stub'})};
 const {onRequest:admin}=await import('./functions/api/admin.js'),{onRequest:account}=await import('./functions/api/account.js'),{onRequestPost:order}=await import('./functions/api/order.js');
 for(const kind of ['staff','session']){
@@ -21,7 +23,12 @@ await page.route('**/*',async r=>{
  const req=r.request(),u=new URL(req.url());
  if(u.origin!==host)return r.abort();
  if(u.pathname.startsWith('/api/')){
- const handler=({'/api/order':order,'/api/account':account,'/api/admin':admin})[u.pathname];if(!handler)return r.abort();
+ const handler=({'/api/factory':factory,'/api/order':order,'/api/account':account,'/api/admin':admin})[u.pathname];if(!handler)return r.abort();
+ if(u.pathname==='/api/factory'){
+  const body=req.postDataBuffer();
+  const res=await factory({request:new Request(req.url(),{method:req.method(),headers:{...req.headers(),origin:host,'content-length':String(body?.length||0)},body:body||undefined}),env});
+  return r.fulfill({status:res.status,json:await res.json()})
+ }
  const res=await handler({request:new Request(req.url(),{method:req.method(),headers:{origin:host,'content-type':'application/json',cookie:'__Host-adstaff='+'a'.repeat(72)+'; __Host-artdeco='+'b'.repeat(72)},body:req.postData()||undefined}),env,waitUntil:()=>{}});
  const data=await res.json();if(data.ref)ref=data.ref;
  if(!res.ok)console.log('api failed',u.pathname,res.status);
@@ -69,9 +76,19 @@ await page.goto(host+'/en-us/account/');
 await page.waitForSelector('a[href*="checkout.example.com"]');
 assert((await page.innerText('#detail')).includes('7,000'));
 await page.goto(staffURL);
-await transition('paid',{receipt:'TEST1',confirm:true});await transition('drawing',{version:'V1',url:'https://drive.google.com/file/d/TEST'});
+await transition('paid',{receipt:'TEST1',confirm:true});
+const openFactory=async()=>{
+ const key=notify.filter(m=>m.to[0]==='tkn@example.com').at(-1).text.split('#key=')[1];
+ await page.goto(host+'/factory/#key='+key);
+ await page.locator('form').waitFor();
+};
+await openFactory();
+await page.fill('[name=version]','V1');
+await page.setInputFiles('input[type=file]',{name:'test.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7\n%%EOF')});
+await page.check('[name=confirm]');await page.click('form button');
+await page.locator('form').waitFor({state:'detached'});
 await page.goto(host+'/en-us/account/');
-await page.locator('a[href*="drive.google"]').evaluate(a=>{a.addEventListener('click',e=>e.preventDefault());a.click()});
+await page.locator('a[href*="api/factory"]').evaluate(a=>{a.addEventListener('click',e=>e.preventDefault());a.click()});
 await page.getByText('Approve drawing',{exact:true}).click();
 await page.locator('#detail h3').first().filter({hasText:'Plan approved|Drawing approved'.split('|')[1]}).waitFor();
 await page.goto(staffURL);
@@ -79,7 +96,11 @@ const download=page.waitForEvent('download');
 await page.getByText('↓ TKN istehsal sənədi',{exact:true}).click();
 const documentText=fs.readFileSync(await (await download).path(),'utf8');
 assert(documentText.includes(ref)&&documentText.includes('V1')&&documentText.includes('RAL 1013')&&!documentText.includes('test@example.com'));
-await transition('building');await transition('balance');await transition('settled',{receipt:'TEST2',confirm:true});await transition('shipped',{carrier:'Example',tracking:'TEST'});await transition('delivered');
+await openFactory();
+await page.fill('[name=workId]','W-123');await page.check('[name=confirm]');await page.click('form button');
+await page.fill('[name=packing]','1 crate 720kg');await page.check('[name=confirm]');await page.click('form button');
+await page.locator('form').waitFor({state:'detached'});
+await page.goto(staffURL);await transition('balance');await transition('settled',{receipt:'TEST2',confirm:true});await transition('shipped',{carrier:'Example',tracking:'TEST'});await transition('delivered');
 console.log('PASS end to end',notify.length);
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

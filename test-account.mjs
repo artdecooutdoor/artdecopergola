@@ -108,6 +108,7 @@ assert.equal((await decide('approve')).status,200);
 seq=(await latest()).seq;
 await advance('building');
 await advance('shipped',{carrier:'Test',tracking:'T'},422);
+await advance('ready');
 await advance('balance');
 await advance('settled',{receipt:'BANK2',confirm:true});
 await advance('shipped',{carrier:'Test',tracking:'T'});
@@ -115,6 +116,78 @@ await advance('delivered');
 assert.equal((await latest()).job.paid,150500);
 assert.equal((await latest()).job.receipt,undefined);
 console.log('PASS: cart, quote, payment, revision, drawing approval, production, balance, delivery');
+
+import {onRequest as factory} from './functions/api/factory.js';
+{
+const newOrder={...cartOrder,id:crypto.randomUUID(),email:'factory-client@example.com',plan:'full'};
+const fref=(await (await call(newOrder,'',onRequestPost)).json()).ref;
+let fseq=0;
+const manage=async(action,extra={})=>staff({ref:fref,action,seq:fseq,...extra},staffCookie);
+const update=async(step,extra={})=>{
+ const res=await manage('update',{step,...extra});
+ assert.equal(res.status,200);fseq=(await res.json()).seq;
+};
+const recipient='tkn@example.com';
+assert.equal((await manage('invite',{email:recipient})).status,409);
+await update('offer',{kit:400000,freight:400,other:100});
+assert.equal((await manage('update',{step:'paid',receipt:'BANK1',confirm:true})).status,409);
+await update('paid',{receipt:'BANK3',confirm:true});
+assert.equal((await manage('invite',{email:recipient})).status,200);
+let bearer=msg.text.split('#key=')[1];
+assert.ok(bearer);
+const portal=async(data,key=bearer,path='/api/factory',cookie='')=>{
+ let body;
+ if(data){
+  body=new FormData();
+  for(const [k,v] of Object.entries({seq:fseq,confirm:'yes',...data}))body.set(k,v);
+ }
+ const request=new Request(new URL(path,origin),{method:body?'POST':'GET',body,headers:{origin,authorization:'Bearer '+key,cookie}});
+ if(body)request.headers.set('content-length',String((await request.clone().arrayBuffer()).byteLength));
+ return factory({request,env})
+};
+const readJob=async()=>{const r=await portal();assert.equal(r.status,200);const job=await r.json();fseq=job.seq;return job};
+const spec=await readJob();
+assert.equal(spec.items[0].widthMm,3962);
+assert.ok(!('email' in spec)&&!('total' in spec));
+assert.equal((await portal({step:'building',workId:'a'})).status,422);
+const drawing={step:'drawing',version:'V1',pdf:new Blob(['%PDF-1.7\n%%EOF'])};
+assert.equal((await portal({...drawing,pdf:new Blob(['bad'])})).status,422);
+assert.equal((await portal(drawing)).status,200);
+assert.equal((await portal(drawing)).status,409);
+const uploaded=await readJob();
+assert.equal((await portal(null,'',uploaded.url,client)).status,404);
+assert.equal((await portal(null,'',uploaded.url,staffCookie)).status,200);
+await call({action:'login',market:'en-us',email:newOrder.email});await task;
+const fAuth=await call({action:'verify',token:msg.text.split('#access=')[1]});
+const fc=fAuth.headers.get('set-cookie').split(';')[0];
+assert.equal(await (await portal(null,'',uploaded.url,fc)).text(),'%PDF-1.7\n%%EOF');
+const savedFetch=global.fetch;
+let rotated;
+global.fetch=async(u,opt)=>{const data=JSON.parse(opt.body);if(data.to[0]===recipient)rotated=data.text.split('#key=')[1];return savedFetch(u,opt)};
+for(const decision of ['revise','approve']){
+ assert.equal((await call({action:'drawing',ref:fref,decision,seq:fseq,note:'Height'},fc)).status,200);
+ assert.equal((await portal()).status,401);
+ bearer=rotated;const stage=await readJob();
+ if(decision==='revise'){
+  assert.equal(stage.revision,'Height');
+  assert.equal((await portal(drawing)).status,422);
+  assert.equal((await portal({...drawing,version:'V2'})).status,200);
+  await readJob();
+ }
+}
+assert.equal((await portal({step:'building',version:'V1',workId:'TKN-1'})).status,422);
+assert.equal((await portal({step:'building',version:'V2',workId:'TKN-1'})).status,200);
+await readJob();
+assert.equal((await manage('update',{step:'shipped',carrier:'Test',tracking:'C'})).status,422);
+assert.equal((await portal({step:'ready',packing:'1 x 4100 x 1200 x 700 mm, 720 kg'})).status,200);
+assert.equal((await readJob()).step,'ready');
+assert.equal((await manage('revoke')).status,200);
+assert.equal((await portal()).status,401);
+await update('shipped',{carrier:'Test',tracking:'C'});
+await update('delivered');
+global.fetch=savedFetch;
+}
+console.log('PASS factory invitations, scoped PDFs, revision, approval, production, packing, revocation and duplicate receipt');
 
 assert.equal((await staff({action:'logout'},staffCookie)).status,200);
 assert.equal((await staff(null,staffCookie)).status,401);

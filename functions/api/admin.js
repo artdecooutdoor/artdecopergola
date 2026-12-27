@@ -7,27 +7,47 @@ const labels={
 };
 const reply=(status,data={},headers={})=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store',...headers}});
 const key=()=>crypto.randomUUID()+crypto.randomUUID();
-async function hash(value){
+export async function hash(value){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
 }
 const cookie=(value,ttl)=>({'Set-Cookie':'__Host-adstaff='+value+'; Max-Age='+ttl+'; Path=/; HttpOnly; Secure; SameSite=Strict'});
 const sender=env=>env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>';
-async function send(env,to,subject,text,id,html){
+export async function send(env,to,subject,text,id,html){
  const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:sender(env),to:[to],subject,text,html}),signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Email not accepted');
  const {id:providerId}=await response.json();
  if(!providerId)throw Error('Missing email ID');
  return providerId;
 }
+export async function invite(sql,env,ref,email,seq,renew=false){
+ const token=crypto.randomUUID()+crypto.randomUUID(),digest=await hash(token);
+ const kind='factory:'+ref;
+ const record=await sql("INSERT INTO kit_access SELECT ?,?,?,unixepoch()+2592000 WHERE (SELECT MAX(seq) FROM kit_events WHERE ref=?)=? AND (?=0 OR EXISTS(SELECT 1 FROM kit_access WHERE kind=? AND email=? AND expires>unixepoch())) RETURNING token",digest,email,kind,ref,seq,+renew,kind,email).first();
+ if(!record)return false;
+ try{
+  await send(env,email,'ArtDeco | Teknik dosya '+ref,'Sipariş dosyanız güncellendi. İşlem yapmadan önce portalda güncel durumu ve çizim sürümünü kontrol edin. Bu özel bağlantıyı paylaşmayın. 30 gün geçerlidir.\n\nhttps://artdecopergola.com/factory/#key='+token,'factory-'+digest);
+ }catch{
+  await sql('DELETE FROM kit_access WHERE token=?',digest).run();return false;
+ }
+ await sql("DELETE FROM kit_access WHERE kind=? AND rowid<(SELECT rowid FROM kit_access WHERE token=?)",kind,digest).run();
+ return true;
+}
 export async function notify(sql,env,seq){
- const job=await sql("UPDATE kit_mail SET state='sending', attempts=attempts+1,updated=unixepoch() WHERE seq=? AND (state IN ('pending','failed') OR (state='sending' AND updated<unixepoch()-120)) RETURNING seq",seq).first();
+ const job=await sql("UPDATE kit_mail SET state='sending', attempts=attempts+1,updated=unixepoch() WHERE seq=? AND (state IN ('pending','failed') OR (state='sending' AND updated<unixepoch()-120)) RETURNING seq,attempts",seq).first();
  if(!job)return 'unchanged';
  const row=await sql('SELECT e.*,o.email,o.details FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE e.seq=?',seq).first();
  Object.assign(row,decode(row));
  const {market,color,items,currency}=JSON.parse(row.details),fr=market==='fr-ca',t=(en,f)=>fr?f:en;
  const stage=row.job?steps[row.job.step][fr?1:0]:labels[fr?'fr':'en'][stages.indexOf(row.stage)];
  const finish=items?items.map(x=>x.qty+' × '+finishLabel(x.color,market)).join(' · '):finishLabel(color,market);
+ if(row.job?.step==='paid'&&job.attempts===1){
+  const contact=await sql("SELECT email FROM kit_access WHERE token='factory-default' AND kind='supplier' AND expires>unixepoch()").first();
+  if(contact&&!await sql("SELECT 1 FROM kit_access WHERE kind=?", 'factory:'+row.ref).first()){
+   const sent=await invite(sql,env,row.ref,contact.email,seq).catch(()=>false);
+   if(!sent)await send(env,env.ORDER_ADMIN_EMAIL||'artdeco.can@gmail.com','ArtDeco | TKN invitation failed '+row.ref,'https://artdecopergola.com/orders-admin/?ref='+row.ref,'factory-error-'+seq).catch(()=>{});
+  }
+ }
  const text=[t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,finish,row.note,
   row.job?.total&&t('Order total ','Total ')+currency+' '+(row.job.total/100).toFixed(2),
   row.job?.version&&t('Drawing version ','Version du plan ')+row.job.version,
@@ -96,9 +116,30 @@ export async function onRequest({request,env}){
    const events=await sql('SELECT e.*,m.state,m.updated FROM kit_events e LEFT JOIN kit_mail m ON e.seq=m.seq WHERE e.created<=? ORDER BY e.seq',now).all();
    const index=new Map(results.map(o=>[o.ref,{...o,details:JSON.parse(o.details),events:[]}]));
    for(const e of events.results)index.get(e.ref)?.events.push(decode(e));
-   return reply(200,{orders:[...index.values()],paymentEnabled:!!env.PAYMENT_HOSTS?.trim()});
+   const grants=await sql("SELECT kind,email,expires FROM kit_access WHERE kind LIKE 'factory:%' AND expires>unixepoch() ORDER BY rowid").all();
+   for(const g of grants.results){const o=index.get(g.kind.slice(8));if(o)o.factory={email:g.email,expires:g.expires}}
+   const supplier=await sql("SELECT email FROM kit_access WHERE token='factory-default' AND kind='supplier' AND expires>unixepoch()").first();
+   return reply(200,{supplier:supplier?.email||'',orders:[...index.values()],paymentEnabled:!!env.PAYMENT_HOSTS?.trim()});
+  }
+  if(p.action==='supplier'){
+   if(p.email==='')await sql("DELETE FROM kit_access WHERE token='factory-default'").run();
+   else{
+    if(typeof p.email!=='string'||p.email.length>160||!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(p.email))return reply(422);
+    await sql("INSERT OR REPLACE INTO kit_access VALUES('factory-default',?,'supplier',253402300799)",p.email).run();
+   }
+   return reply(200);
   }
   if(!Number.isSafeInteger(p.seq)||p.seq<0||typeof p.ref!=='string'||!/^AD-[A-F0-9]{8}-[A-F0-9]{4}$/.test(p.ref))return reply(422);
+  if(p.action==='revoke'){
+   await sql("DELETE FROM kit_access WHERE kind=?",'factory:'+p.ref).run();
+   return reply(200);
+  }
+  if(p.action==='invite'){
+   const event=decode(await sql('SELECT * FROM kit_events WHERE ref=? ORDER BY seq DESC LIMIT 1',p.ref).first());
+   if(event?.seq!==p.seq||!event?.job?.paid||!['paid','drawing','revise','approved','building'].includes(event.job.step))return reply(409);
+   if(typeof p.email!=='string'||p.email.length>160||!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(p.email))return reply(422);
+   return reply(await invite(sql,env,p.ref,p.email,p.seq)?200:503);
+  }
   if(p.action==='retry'){
    if(!await sql('SELECT 1 FROM kit_events WHERE seq=? AND ref=?',p.seq,p.ref).first())return reply(404);
    return reply(200,{state:await notify(sql,env,p.seq)});
@@ -122,7 +163,8 @@ export async function onRequest({request,env}){
   }else if(p.step)return reply(422);
   if(p.stage!=='shipped'&&(carrier||tracking||eta))return reply(422);
   if((prev?.stage??'review')===p.stage&&(!prev||['note','carrier','tracking','eta'].every((k,i)=>(prev[k]||null)===[note,carrier,tracking,eta][i])))return reply(409);
-  const next=await sql('INSERT INTO kit_events(ref,stage,note,carrier,tracking,eta) SELECT ref,?,?,?,?,? FROM kit_orders WHERE ref=? AND COALESCE((SELECT MAX(seq) FROM kit_events WHERE ref=?),0)=? RETURNING seq',p.stage,note,carrier,tracking,eta,p.ref,p.ref,p.seq).first();
+  const receipt=['paid','settled'].includes(p.step)?p.receipt.trim():null;
+  const next=await sql(`INSERT INTO kit_events(ref,stage,note,carrier,tracking,eta) SELECT ref,?,?,?,?,? FROM kit_orders WHERE ref=? AND COALESCE((SELECT MAX(seq) FROM kit_events WHERE ref=?),0)=? AND (? IS NULL OR NOT EXISTS(SELECT 1 FROM kit_events WHERE CASE WHEN substr(note,1,9)='ARTDECO1:' AND json_valid(substr(note,10)) THEN json_extract(substr(note,10),'$.job.receipt') END=?)) RETURNING seq`,p.stage,note,carrier,tracking,eta,p.ref,p.ref,p.seq,receipt,receipt).first();
   if(!next)return reply(409);
   return reply(200,{seq:next.seq,state:await notify(sql,env,next.seq)});
  }catch(error){return reply(error instanceof SyntaxError?400:503)}

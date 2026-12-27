@@ -22,14 +22,15 @@ export function files(o){
   'Destination: '+[d.town,d.postal,d.market.endsWith('ca')?'Canada':'USA'].join(', '),
   'Delivery site: '+d.site+'. Unloading equipment: '+d.unload+'.',
   ...lines,
+  job?.packing&&job.packing,
   'Weight estimates use 40 kg/m² for base louvered kits. Excludes packaging and options.',
   'Confirm crate count, gross weights, longest crate and stackability with the factory.',
   'Quote in '+d.currency+': pickup, ocean, destination, broker, duties, taxes, final mile and unloading separately.',
   'Specify exclusions, importer responsibilities, validity and transit time.'
- ].join('\n\n');
+ ].filter(Boolean).join('\n\n');
  const result=[['Broker sorğusu','RFQ',freight]];
  if(!job||job.step==='cancelled')return result;
- const released=['approved','building','balance','settled','shipped','delivered'].includes(job.step)&&job.paid>0&&job.version&&job.url;
+ const released=['approved','building','ready','balance','settled','shipped','delivered'].includes(job.step)&&job.paid>0&&job.version&&job.url;
  if(!released&&!['paid','revise','drawing'].includes(job.step))return result;
  const approval=o.events.find(e=>e.job?.step==='approved'&&e.job.version===job.version);
  const ready=released&&approval;

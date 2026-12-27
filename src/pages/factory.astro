@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
+<title>ArtDeco | TKN üretim dosyası</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6ef;color:#173b32;font:16px/1.55 system-ui}main{max-width:800px;margin:auto;padding:5vh 5vw}
+header{border-bottom:1px solid #b6c7ba;padding-bottom:18px;letter-spacing:.12em;font-size:14px}header b{font-size:22px;margin-right:24px}
+h1{font:clamp(28px,5vw,42px) Georgia;margin-bottom:12px}article,form{background:white;padding:22px;border-radius:16px;margin:16px 0;box-shadow:0 4px 24px #18362708}
+p{overflow-wrap:anywhere;white-space:pre-wrap}input:not([type=checkbox]),textarea{width:100%;padding:12px;border:1px solid #acbfb4;border-radius:8px;margin-top:4px;font:inherit}label{display:block;margin-bottom:20px}
+button,a{background:#204c3f;color:white;padding:13px 20px;border:0;border-radius:32px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+button:disabled{opacity:.55}#msg{color:#984621}footer{font-size:14px;border-top:1px solid #b6c7ba;margin-top:28px;padding-top:16px}
+</style></head>
+<body><main><header><b>ARTDECO</b> TKN / ÜRETİM</header>
+<h1 id="title">Teknik sipariş dosyası</h1><section id="content"></section>
+<p id="msg" role="status">Dosya kontrol ediliyor…</p>
+<footer>Gizli belge · Yalnızca bu sipariş için geçerlidir. Bağlantıyı paylaşmayın.</footer></main>
+<script is:inline>
+const key=new URLSearchParams(location.hash.slice(1)).get('key');
+history.replaceState(null,'',location.pathname);
+if(key)sessionStorage.setItem('tkn',key);
+const box=document.querySelector('#content'),msg=document.querySelector('#msg');
+function add(tag,text,parent=box){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+}
+async function api(body,path='/api/factory'){
+ const r=await fetch(path,{method:body?'POST':'GET',body,cache:'no-store',headers:{Authorization:'Bearer '+(sessionStorage.getItem('tkn')||'')}});
+ if(!r.ok)throw r.status;
+ return r
+}
+function error(e){
+ msg.textContent=e===401?'Giriş için son e-postadaki özel bağlantıyı açın.':e===409?'Dosya değişti veya kapatıldı. Sayfayı yenileyin.':e===422||e===413?'PDF dosyasını, sürüm kodunu ve alanları kontrol edin.':'İşlem doğrulanamadı. Sayfayı yenileyin.';
+ if(e===401||e===409)box.replaceChildren();
+}
+async function load(){
+ const d=await (await api()).json();
+ msg.textContent='';box.replaceChildren();
+ document.querySelector('#title').textContent=d.ref;
+ const labels={paid:'Teknik çizim bekleniyor',revise:'Revizyon istendi',drawing:'Müşteri onayı bekleniyor',approved:'Çizim onaylandı',building:'Üretimde',ready:'Paketleme tamamlandı'};
+ add('strong',labels[d.step]);
+ if(d.revision)add('p','Müşterinin revizyon talebi\n'+d.revision);
+ for(const x of d.items){
+  const row=add('article','');
+  add('strong',x.qty+' × '+(x.model==='louvered-pergola'?'Bioklimatik pergola':'Açılır kapanır pergola'),row);
+  add('p',x.widthMm+' × '+x.depthMm+' mm · Pulver Mat RAL '+x.ral,row);
+  add('small',[x.led&&'LED',x.frontZip&&'Ön ZIP',x.sideGlass&&'İki yan cam'].filter(Boolean).join(' · ')||'Ek aksesuar yok',row)
+ }
+ if(d.workId)add('p','İş emri '+d.workId);
+ if(d.packing)add('p',d.packing);
+ if(d.url){
+  const url=new URL(d.url),a=add('a','Çizimi aç · '+d.version);
+  a.href=d.url;a.target='_blank';a.rel='noreferrer';
+  if(['artdecopergola.com','www.artdecopergola.com'].includes(url.hostname)&&url.pathname==='/api/factory'){
+   a.onclick=async e=>{e.preventDefault();try{
+    const r=await api(null,url.pathname+url.search),link=document.createElement('a');
+    link.download=d.ref+'-'+d.version+'.pdf';link.href=URL.createObjectURL(await r.blob());link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+   }catch(e){error(e)}}
+  }
+ }
+ const step=({paid:'drawing',revise:'drawing',approved:'building',building:'ready'})[d.step];
+ if(!step)return;
+ const form=add('form','');
+ function field(name,title,type='text'){
+  const label=add('label',title,form),input=add(type==='textarea'?'textarea':'input','',label);
+  if(type!=='textarea')input.type=type;
+  input.required=true;input.name=name;return input
+ }
+ if(step==='drawing'){
+  field('version','Yeni sürüm kodu (ör. V2)').pattern='[A-Za-z0-9._\\-]{1,32}';
+  field('pdf','Kontrol edilmiş teknik çizim · PDF, en fazla 1,8 MB','file').accept='.pdf';
+ }else if(step==='building'){
+  field('workId','TKN iş emri numarası').maxLength=60;
+ }else{
+  field('packing','Her sandık için adet, en × boy × yükseklik (mm), brüt kg ve istif bilgisi','textarea').maxLength=600;
+ }
+ field('confirm',step==='drawing'?'Ölçüleri kontrol ettim. Bu çizim müşteri onayına gönderilsin.':step==='building'?'Onaylı '+d.version+' çizimini kontrol ettim, üretime alıyorum.':'Üretim ve paketleme tamamlandı.','checkbox').value='yes';
+ const submit=add('button',step==='drawing'?'Onaya gönder':step==='building'?'Üretimi kaydet':'Teslime hazır',form);
+ form.onsubmit=async e=>{
+  e.preventDefault();submit.disabled=true;msg.textContent='Kaydediliyor…';
+  const data=new FormData(form);data.set('step',step);data.set('seq',String(d.seq));
+  if(step==='building')data.set('version',d.version);
+  try{await api(data);await load()}catch(e){error(e)}finally{submit.disabled=false}
+ }
+}
+load().catch(error);
+</script></body></html>

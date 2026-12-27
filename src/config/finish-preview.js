@@ -1,4 +1,4 @@
-import {ral,ralColors} from './ral.js';
+import {ral,ralColors,finishLabel} from './ral.js';
 
 // Reference luminance on the dark and light frame renders, in sRGB.
 const anchors = {
@@ -85,6 +85,16 @@ export function finishPreview(img){
     img.style.opacity='1';
   };
 }
+export function finishBadge(code,language){
+  const badge=document.createElement('span');
+  badge.className='finish-badge';
+  const dot=document.createElement('span');
+  dot.setAttribute('aria-hidden','true');
+  dot.style.cssText='display:inline-block;width:1.1em;height:1.1em;vertical-align:middle;border:1px solid #0002;border-radius:50%;margin-right:.45em';
+  dot.style.backgroundColor=ral[code];
+  badge.append(dot,finishLabel(code,language));
+  return badge;
+}
 export function mountFinishes(img,swatches,label,folder){
   const show=finishPreview(img);
   let selected=ralColors[0].code;
@@ -94,13 +104,14 @@ export function mountFinishes(img,swatches,label,folder){
       btn.classList.toggle('selected',active);
       btn.setAttribute('aria-pressed',String(active));
     }
-    label.textContent='Pulver Matt · RAL '+selected;
+    label.textContent=finishLabel(selected,document.documentElement.lang);
     img.alt=label.textContent;
     show(folder,selected);
   }
   swatches.replaceChildren();
   for(const c of ralColors){
     const btn=document.createElement('button');
+    btn.title=finishLabel(c.code,document.documentElement.lang);btn.setAttribute('aria-label',btn.title);
     btn.type='button';btn.className='co-swatch';btn.dataset.ral=c.code;
     Object.assign(btn.style,{backgroundColor:c.hex,borderColor:c.border,color:c.text});
     const span=document.createElement('span');

@@ -11,8 +11,8 @@ export const models=[
  en:['Retractable pergola','Draw the fabric roof back for open sky or extend it for afternoon shade. Ideal for a patio beside the house.','Measure the available wall height and mark doors, windows and roof overhangs on your sketch.'],
  fr:['Pergola rétractable','Repliez la toile pour profiter du ciel ou déployez-la pour créer de l’ombre sur une terrasse attenante.','Mesurez la hauteur disponible sur le mur et indiquez les portes, fenêtres et débords de toit.']}
 ];
-import {ral} from '../config/ral.js';
-export const colors={'7016':[ral['7016'],'Anthracite grey','Gris anthracite'],'9016':[ral['9016'],'Traffic white','Blanc signalisation'],'9005':[ral['9005'],'Jet black','Noir foncé'],'1013':[ral['1013'],'Oyster white','Blanc perlé'],'8014':[ral['8014'],'Sepia brown','Brun sépia'],'8019':[ral['8019'],'Grey brown','Brun gris']};
+import {ralColors,finishName} from '../config/ral.js';
+export const colors=Object.fromEntries(ralColors.map(({code,hex})=>[code,[hex,finishName(code,'en'),finishName(code,'fr')]]));
 // Bank of Canada FXUSDCAD 2026-12-24. Reference only; confirm CAD before accepting an order.
 export const fx=1.4339;
 export function estimate(p){

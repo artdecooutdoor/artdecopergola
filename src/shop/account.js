@@ -1,4 +1,6 @@
-import {markets,models,colors} from './catalog.js';
+import {finishPreview,finishBadge} from '../config/finish-preview.js';
+import {finishLabel} from '../config/ral.js';
+import {markets,models} from './catalog.js';
 const $=id=>document.getElementById(id),market=document.body.dataset.market,fr=market==='fr-ca',t=(a,b)=>fr?b:a;
 const demo=!['artdecopergola.com','www.artdecopergola.com'].includes(location.hostname);
 const labels={review:t('Request received','Demande reçue'),quoted:t('Quote ready','Devis prêt'),approved:t('Plan approved','Plan approuvé'),building:t('In production','En fabrication'),shipped:t('Shipped','Expédiée'),delivered:t('Delivered','Livrée'),cancelled:t('Cancelled','Annulée')};
@@ -6,12 +8,15 @@ const stages=Object.keys(labels).slice(0,6);
 const date=timestamp=>new Date(timestamp*1000).toLocaleDateString(markets[market].lang,{year:'numeric',month:'short',day:'numeric'});
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x};
 const title=d=>models.find(m=>m.slug===d.model)[fr?'fr':'en'][0];
+const img=el('img'),preview=finishPreview(img);
+img.style.objectFit='contain';
 function render(order){
  const {ref,details:d,events,created}=order,root=$('detail');
  const history=[{stage:'review',created},...events],current=history.at(-1);
- const img=el('img');img.alt=title(d);img.src='/images/products/'+models.find(m=>m.slug===d.model).photo+'.webp';
+ img.alt=title(d)+' · '+finishLabel(d.color,market);
+ preview('/images/products/'+models.find(m=>m.slug===d.model).render,d.color);
  const intro=el('div',null,'project-head'),copy=el('div');
- copy.append(el('div',ref,'tag'),el('h2',title(d)),el('p',d.width+' × '+d.depth+' '+d.unit+' · '+colors[d.color][fr?2:1]+' · RAL '+d.color+(d.light?' · LED':'')),el('div',d.town+' · '+d.postal));
+ copy.append(el('div',ref,'tag'),el('h2',title(d)),el('p',d.width+' × '+d.depth+' '+d.unit+(d.light?' · LED':'')),finishBadge(d.color,market),el('div',d.town+' · '+d.postal));
  intro.append(img,copy);
  root.replaceChildren(intro,el('h3',labels[current.stage]));
  if(current.stage!=='cancelled'){

@@ -1,3 +1,4 @@
+import {finishLabel,ral} from '../../src/config/ral.js';
 const stages=['review','quoted','approved','building','shipped','delivered','cancelled'];
 const labels={
  en:['Request received','Quote ready','Plan approved','In production','Shipped','Delivered','Cancelled'],
@@ -11,8 +12,8 @@ async function hash(value){
 }
 const cookie=(value,ttl)=>({'Set-Cookie':'__Host-adstaff='+value+'; Max-Age='+ttl+'; Path=/; HttpOnly; Secure; SameSite=Strict'});
 const sender=env=>env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>';
-async function send(env,to,subject,text,id){
- const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:sender(env),to:[to],subject,text}),signal:AbortSignal.timeout(10000)});
+async function send(env,to,subject,text,id,html){
+ const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':id},body:JSON.stringify({from:sender(env),to:[to],subject,text,html}),signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw Error('Email not accepted');
  const {id:providerId}=await response.json();
  if(!providerId)throw Error('Missing email ID');
@@ -22,16 +23,19 @@ async function notify(sql,env,seq){
  const job=await sql("UPDATE kit_mail SET state='sending', attempts=attempts+1,updated=unixepoch() WHERE seq=? AND (state IN ('pending','failed') OR (state='sending' AND updated<unixepoch()-120)) RETURNING seq",seq).first();
  if(!job)return 'unchanged';
  const row=await sql('SELECT e.*,o.email,o.details FROM kit_events e JOIN kit_orders o ON o.ref=e.ref WHERE e.seq=?',seq).first();
- const {market}=JSON.parse(row.details),fr=market==='fr-ca',t=(en,f)=>fr?f:en;
+ const {market,color}=JSON.parse(row.details),fr=market==='fr-ca',t=(en,f)=>fr?f:en;
  const stage=labels[fr?'fr':'en'][stages.indexOf(row.stage)];
- const text=[t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,row.note,
+ const finish=finishLabel(color,market);
+ const text=[t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,finish,row.note,
   row.carrier&&t('Carrier: ','Transporteur : ')+row.carrier,
   row.tracking&&t('Tracking number: ','Numéro de suivi : ')+row.tracking,
   row.eta&&t('Estimated arrival: ','Arrivée prévue : ')+row.eta,
   t('View your order history','Voir votre historique'),
   'https://artdecopergola.com/'+market+'/account/','ArtDeco Outdoor'].filter(Boolean).join('\n\n');
+ const safe=text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>');
+ const html=finish?safe.replace(finish,'<span style="display:inline-block;width:18px;height:18px;vertical-align:middle;border-radius:50%;border:1px solid #bbb;background-color:'+ral[color]+'"></span> '+finish).replace('https://artdecopergola.com/'+market+'/account/','<a href="https://artdecopergola.com/'+market+'/account/">ArtDeco · '+row.ref+'</a>'):undefined;
  let id;
- try{id=await send(env,row.email,'ArtDeco · '+row.ref+' · '+stage,text,'status-'+row.ref+'-'+seq)}
+ try{id=await send(env,row.email,'ArtDeco · '+row.ref+' · '+stage,text,'status-'+row.ref+'-'+seq,html)}
  catch{
   await sql("UPDATE kit_mail SET state='failed',updated=unixepoch() WHERE seq=?",seq).run();
   return 'failed';

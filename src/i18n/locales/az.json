@@ -263,7 +263,7 @@
     "sustainabilityTitle": "Ekoloji Davamlılıq:",
     "sustainabilityText": "Serge Ferrari davamlı inkişafa və ətraf mühitə məsuliyyətli münasibətə sadiqdir. Onların membranları təkrar emal edil bilən və eko-dostane prosesləri istifadə edərək istehsal olunur, onları ətraf mühitə həssas layihələr üçün tərcihi seçim edir.",
     "colorOptionsTitle": "RƏNG SEÇİMLƏRİ",
-    "colorDesc": "Siz mövcud rənqlərin geniş spektrində seçim edə biləcəksiniz və ya palitrayı şəxsi zövq və üslubunuza uyğunlaşdıra biləsiniz. Sizin perqolanız tam olaraq rəyiniz kimi ola bilər. Siz RAL menyusunda göstərilən geniş rəng seçimində seçim etmə seçiminin maliksiniz.",
+    "colorDesc": "Altı mat rəngdən birini seçərək profilin görünüşünü yoxlayın. Ekrandakı rəng təxminidir. Sifarişi təsdiqləməzdən əvvəl fiziki Pulver RAL nümunəsi ilə müqayisə edin.",
     "orderNow": "HAZIRDA SIPHARIS VER"
   },
   "retractableLouveredRoof": {
@@ -326,7 +326,7 @@
   },
   "colorOptions": {
     "title": "RƏNG<br>SEÇİMLƏRİ",
-    "description": "Mövcud rənglərin geniş çeşidindən seçim edə bilərsiniz və ya şəxsi zövqünüzə və üslubunuza uyğunlaşdırmaq üçün palitranı tədəll edə bilərsiniz. Sizin perqolanız tam olaraq rəyiniz kimi ola bilər. RAL menyusunda göstərilən rənglərin geniş seçimlərindən seçim etmə seçiminə maliksiniz.",
+    "description": "Altı mat rəngdən birini seçərək profilin görünüşünü yoxlayın. Ekrandakı rəng təxminidir. Sifarişi təsdiqləməzdən əvvəl fiziki Pulver RAL nümunəsi ilə müqayisə edin.",
     "buttonText": "HAZIRDA SIPHARIS VER"
   },
   "somfy": {

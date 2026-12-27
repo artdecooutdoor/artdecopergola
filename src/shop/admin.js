@@ -1,3 +1,6 @@
+import {finishPreview,finishBadge} from '../config/finish-preview.js';
+import {models} from './catalog.js';
+import {finishLabel} from '../config/ral.js';
 const $=id=>document.getElementById(id);
 const stages={review:'Sorğu alındı',quoted:'Təklif hazırdır',approved:'Plan təsdiqləndi',building:'İstehsalda',shipped:'Göndərildi',delivered:'Təhvil verildi',cancelled:'Ləğv edildi'};
 const mail={sent:'Resend qəbul etdi',failed:'Göndəriş uğursuz oldu',pending:'Növbədə',sending:'Göndərilir',demo:'Sınaq'};
@@ -48,11 +51,22 @@ function showList(){
   if(selected===o.ref)details(o);
  }
 }
+const frame=el('img'),preview=finishPreview(frame);
+frame.style.cssText='display:block;width:100%;height:165px;object-fit:contain';
 function details(o){
  const d=o.details;
  $('ref').textContent=o.ref;$('stage').textContent=stages[stage(o)];
  $('facts').replaceChildren();
- for(const [k,v] of Object.entries({'Müştəri':d.name,'E-poçt':o.email,'Bazar':d.market,'Ünvan':[d.town,d.postal].join(' '),'Sistem':d.model,'Ölçü':d.width+' × '+d.depth+' '+d.unit,'Rəng və işıq':'RAL '+d.color+(d.light?' + LED':''),'Dəstin təxmini qiyməti':d.total?d.total+' '+d.currency:'Sorğu ilə','Ödəniş seçimi':d.plan==='split'?'50% + 50%':d.plan==='full'?'100%':'—','Montaj':d.install,'Çatdırılma yeri':d.site,'Boşaltma avadanlığı':d.unload,'Kampaniya':d.attribution?.join(' · ')})){
+ const model=models.find(m=>m.slug===d.model);
+ if(model&&finishLabel(d.color,'az')){
+  frame.alt=finishLabel(d.color,'az');
+  preview('/images/products/'+model.render,d.color);
+  const box=el('div');box.style.gridColumn='1/-1';box.style.textAlign='center';
+  box.append(el('dt','Profilin rəngi'),el('dd'));
+  box.lastChild.append(frame,finishBadge(d.color,'az'));
+  $('facts').append(box);
+ }
+ for(const [k,v] of Object.entries({'Müştəri':d.name,'E-poçt':o.email,'Bazar':d.market,'Ünvan':[d.town,d.postal].join(' '),'Sistem':d.model,'Ölçü':d.width+' × '+d.depth+' '+d.unit,'LED işıqlandırma':d.light?'Bəli':'Xeyr','Dəstin təxmini qiyməti':d.total?d.total+' '+d.currency:'Sorğu ilə','Ödəniş seçimi':d.plan==='split'?'50% + 50%':d.plan==='full'?'100%':'—','Montaj':d.install,'Çatdırılma yeri':d.site,'Boşaltma avadanlığı':d.unload,'Kampaniya':d.attribution?.join(' · ')})){
   if(!v)continue;
   const item=el('div');item.append(el('dt',k),el('dd',v));$('facts').append(item);
  }

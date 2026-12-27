@@ -1,6 +1,7 @@
+import {finishLabel} from '../config/ral.js';
 import {finishPreview} from '../config/finish-preview.js';
 const showFinish=finishPreview(document.getElementById('render'));
-import {markets,models,colors,estimate} from './catalog.js';
+import {markets,models,estimate} from './catalog.js';
 const $=id=>document.getElementById(id), market=document.body.dataset.market, region=markets[market], fr=market==='fr-ca', t=(a,b)=>fr?b:a;
 const form=$('order'), fields=form.elements, money=n=>new Intl.NumberFormat(region.lang,{style:'currency',currency:region.currency,currencyDisplay:'code',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
 const demo=!['artdecopergola.com','www.artdecopergola.com'].includes(location.hostname);
@@ -38,10 +39,10 @@ function update(){
  unit=fields.unit.value;
  $('limits').textContent=t('Sample range: ','Plage indicative : ')+(metric?'1.8288 – 7.3152 m':'6 – 24 '+t('ft','pi'));
  const p=read(),cost=estimate(p),m=models.find(x=>x.slug===p.model),label=m[t('en','fr')][0];
- $('finish').textContent='Pulver Matt · '+colors[p.color][fr?2:1]+' · RAL '+p.color;
+ $('finish').textContent=finishLabel(p.color,market);
  showFinish('/images/products/'+m.render,p.color);
  $('render').alt=label+' · '+$('finish').textContent;
- $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+' '+unit:'—')+' • RAL '+p.color;
+ $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+' '+unit:'—')+' • '+finishLabel(p.color,market);
  $('total').textContent=cost?(cost.rate?money(cost.total):t('By quote','Sur devis')):'—';
  const bio=p.model===models[0].slug;
  $('priceLabel').textContent=t('Kit estimate','Estimation du kit');

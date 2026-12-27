@@ -1,4 +1,5 @@
 ---
+import {ralColors} from '../../config/ral.js';
 import {markets,models,colors} from '../../shop/catalog.js';
 import '../../shop/store.css';
 import '../../shop/premium.css';
@@ -58,11 +59,11 @@ const steps=[
 <div class="tag">{model?'01':'02'} &nbsp; / &nbsp; {t('Configurator','Configurateur')} · {market.currency}</div><h2>{t('Make it yours.','À votre mesure.')}</h2>
 <div class="pair config"><div class="preview">
 <img id="render" style="opacity:0" alt={name} loading="lazy"/>
-<p id="spec"></p><small>{t('Finish preview only. Dimensions are shown in the summary.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
+<p id="spec"></p><small>{t('Screen colours are approximate. Check a physical RAL sample before confirming.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>
 </div>
 <form id="order">
 <fieldset class="finishes"><legend>{t('Frame finish','Finition')} · <span id="finish" aria-live="polite"></span></legend>
-<div class="finish-grid">{Object.entries(colors).map(([code,c])=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={c[fr?2:1]+' RAL '+code} style={'background:'+c[0]}/><span>{code}</span></label>)}</div></fieldset>
+<div class="finish-grid">{ralColors.map(({code,hex})=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={colors[code][fr?2:1]+' RAL '+code} style={'background:'+hex}/><span>{code}</span></label>)}</div></fieldset>
 <label>{t('Roof system','Type de toit')}<select name="model">{models.map(m=><option value={m.slug} selected={sel===m}>{info(m)[0]}</option>)}</select></label>
 <div class="sizes" role="group" aria-label={t('Popular sizes in feet','Dimensions populaires en pieds')}>
 {[[10,12],[13,13],[12,16]].map(([w,d])=><button type="button" data-size={w+','+d}>{w} × {d} {t('ft','pi')}</button>)}

@@ -1,4 +1,5 @@
-import {markets,estimate,models,colors} from '../../src/shop/catalog.js';
+import {finishLabel,ral} from '../../src/config/ral.js';
+import {markets,estimate,models} from '../../src/shop/catalog.js';
 const reply=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const valid=(x,n)=>typeof x==='string'&&x.trim()!==''&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
 export async function onRequestPost({request,env}) {
@@ -40,7 +41,7 @@ export async function onRequestPost({request,env}) {
   'Müştəri — '+p.name+' · '+p.email,
   'Çatdırılma — '+markets[p.market].country+' · '+p.town+' · '+p.postal+' · '+p.market,
   'Model — '+model+' · '+p.width+' × '+p.depth+' '+p.unit,
-  'Profil — Pulver Matt · RAL '+p.color+' · '+colors[p.color][1],
+  'Profil — '+finishLabel(p.color,'az'),
   'LED — '+(p.light?'bəli, ayrıca hesabla':'xeyr'),
   price.rate?'Sandıq daxil ilkin qiymət — '+price.currency+' '+price.total:'Fərdi qiymət hesabla',
   'Montaj — '+({self:'müştəri',local:'yerli usta'}[p.install]||'dəqiqləşdirilməlidir'),
@@ -51,7 +52,7 @@ export async function onRequestPost({request,env}) {
  ];
  const text=[...lines,'Sifarişi aç',link].join('\n');
  const escape=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
- const html='<div style="font:16px/1.5 Arial;color:#193127;max-width:600px"><h2>'+escape(lines[0])+'</h2><p>'+lines[1]+'</p><a style="display:inline-block;padding:12px 20px;border-radius:8px;background:#203e2a;color:white;text-decoration:none" href="'+link+'">Sifarişi aç →</a>'+lines.slice(2).map(line=>'<p>'+escape(line)+'</p>').join('')+'</div>';
+ const html='<div style="font:16px/1.5 Arial;color:#193127;max-width:600px"><h2>'+escape(lines[0])+'</h2><p>'+lines[1]+'</p><a style="display:inline-block;padding:12px 20px;border-radius:8px;background:#203e2a;color:white;text-decoration:none" href="'+link+'">Sifarişi aç →</a>'+lines.slice(2).map((line,i)=>'<p>'+(i===3?'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #bbb;vertical-align:middle;background-color:'+ral[p.color]+'"></span> ':'')+escape(line)+'</p>').join('')+'</div>';
  try {
  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'order-'+p.id},body:JSON.stringify({from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],reply_to:p.email,subject,text,html})});
  if(!res.ok||!(await res.json()).id) return reply(502,{error:'delivery'});

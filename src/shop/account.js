@@ -40,21 +40,56 @@ function render(order){
   root.append(line);
  }
 }
+let snapshot,selected,refreshTimer,loading=false;
+function scheduleRefresh(){
+ clearTimeout(refreshTimer);
+ if(!demo && snapshot && !document.hidden)refreshTimer=setTimeout(refresh,15000);
+}
+async function refresh(){
+ if(!snapshot || document.hidden || loading)return;
+ loading=true;
+ try{
+  const data=await api();
+  if(JSON.stringify(data)!==snapshot)dashboard(data);
+  $('status').textContent=data.email;
+ }catch(err){
+  if(err===401){
+   snapshot=selected=null;
+   $('workspace').hidden=$('logout').hidden=true;
+   $('orders').replaceChildren();
+   $('detail').replaceChildren();
+   $('login').hidden=false;
+   $('status').textContent=t('Session expired. Sign in again.','Session expirée. Reconnectez-vous.');
+  }else $('status').textContent=t('Unable to refresh orders. Retrying…','Actualisation impossible. Nouvel essai…');
+ }finally{loading=false;scheduleRefresh()}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)clearTimeout(refreshTimer);
+ else refresh();
+});
 function dashboard({email,orders}){
+ const focused=$('orders').contains(document.activeElement);
+ let active;
  $('login').hidden=$('verify').hidden=true;
  $('workspace').hidden=false;$('logout').hidden=demo;
  $('status').textContent=demo?t('Preview · Sample data only. No order placed.','Aperçu · Données fictives. Aucune commande passée.'):email;
  $('orders').replaceChildren();
  for(const o of orders){
   const b=el('button');b.append(el('small',o.ref),el('strong',title(o.details)),el('span',labels[o.events.at(-1)?.stage||'review']));
-  b.onclick=()=>{for(const x of $('orders').children)x.setAttribute('aria-pressed',String(x===b));render(o)};
+  if(o.ref===selected)active=b;
+  b.onclick=()=>{selected=o.ref;for(const x of $('orders').children)x.setAttribute('aria-pressed',String(x===b));render(o)};
   $('orders').append(b);
  }
- if(orders.length)$('orders').firstElementChild.click();
+ if(orders.length){
+  active??=$('orders').firstElementChild;
+  active.click();
+  if(focused)active.focus({preventScroll:true});
+ }
  else $('detail').textContent=t('No orders yet.','Aucune commande.');
+ if(!demo){snapshot=JSON.stringify({email,orders});scheduleRefresh()}
 }
 async function api(data){
- const response=await fetch('/api/account',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});
+ const response=await fetch('/api/account',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store',signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw response.status;
  return response.json();
 }

@@ -30,7 +30,21 @@ export function createViewer(canvas){
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh);return mesh;
  }
  let radius=4,center=1.28;
- function draw(){renderer.render(scene,camera)}
+ const pins=[...document.querySelectorAll('[data-pin]')];
+ const points=pins.map(()=>new T.Vector3());
+ function draw(){
+  renderer.render(scene,camera);
+  const placed=[];
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const projected=points.map((point,i)=>({i,v:point.clone().project(camera)})).sort((a,b)=>a.v.z-b.v.z);
+  for(const {i,v} of projected){
+   const pin=pins[i],x=(1+v.x)*w/2,y=(1-v.y)*h/2;
+   pin.hidden=x<16||x>w-16||y<16||y>h-16||v.z>1||v.z<0||placed.some(([a,b])=>Math.hypot(x-a,y-b)<34);
+   if(pin.hidden)continue;
+   placed.push([x,y]);
+   pin.style.left=x+'px';pin.style.top=y+'px';
+  }
+ }
  function fit(){
   const a=canvas.clientWidth,b=canvas.clientHeight;
   if(!a||!b)return;
@@ -69,6 +83,7 @@ export function createViewer(canvas){
    for(const sign of [-1,1]){
     const z0=z*sign;
     const leg=legs[(z0>0?0:2)+(x>0?1:0)],base=h-.1225-leg;
+    points[(z0>0?0:2)+(x>0?1:0)].set(x,base+leg*.52,z0);
     box(.15,leg,.15,x,base+leg/2,z0,frame);
     box(.19,.05,.19,x,base+.025,z0,frame);
     box(.158,.022,.158,x,base+.08,z0,seal);

@@ -1,3 +1,4 @@
+import {corners,measureList,dimension} from './measure.js';
 import {ral} from '../config/ral.js';
 import {finishLabel} from '../config/ral.js';
 import {finishPreview} from '../config/finish-preview.js';
@@ -34,6 +35,11 @@ try{
  else Object.assign(campaign,JSON.parse(sessionStorage.getItem('artdeco-campaign')||'{}'));
 }catch{}
 function track(event){if(!demo&&Array.isArray(window.dataLayer??=[]))window.dataLayer.push({event,market,currency:region.currency,items:cart.map(i=>({item_id:i.model,item_variant:i.color,quantity:i.qty}))})}
+const tags=[...document.querySelectorAll('[data-pin]')],keys=[...document.querySelectorAll('[data-corner]')];
+for(const buttons of [tags,keys])buttons.forEach((b,i)=>b.onclick=()=>{
+ const target=fields.postMode.value==='same'||!i?fields.height:fields['post'+'ABCD'[i]];
+ target.scrollIntoView({block:'center',behavior:'instant'});target.focus({preventScroll:true});target.select()
+});
 const heights=[...form.querySelectorAll('[data-height]')];
 for(const button of heights)button.onclick=()=>{
  fields.height.value=Number((+button.dataset.height*(unit==='m'?.3048:1)).toFixed(4));
@@ -64,7 +70,7 @@ function update(){
  unit=fields.unit.value;
  $('heightUnit').textContent='('+(metric?'m':t('ft','pi'))+')';
  const metres=h.valueAsNumber*(metric?1:.3048),inches=Math.round(metres/.0254);
- $('heightRead').textContent=h.validity.valid?Math.floor(inches/12)+'′ '+inches%12+'″ ≈ '+Math.round(metres*1000)+' mm':t('Preview range ','Plage indicative ')+(metric?'1.8288 – 4.2672 m':'6 – 14 '+t('ft','pi'));
+ $('heightRead').textContent=h.validity.valid?dimension(h.valueAsNumber,unit,market):t('Preview range ','Plage indicative ')+(metric?'1.8288 – 4.2672 m':'6 – 14 '+t('ft','pi'));
  for(const b of heights){
   const value=Number((+b.dataset.height*(metric?.3048:1)).toFixed(4));
   b.textContent=metric?value+' m':value+' '+t('ft','pi');
@@ -72,6 +78,12 @@ function update(){
  }
  $('limits').textContent=t('Sample range: ','Plage indicative : ')+(metric?'1.8288 – 7.3152 m':'6 – 24 '+t('ft','pi'));
  const p=read(),valid=estimate(p),cost=estimate({...p,height:undefined,posts:undefined}),m=models.find(x=>x.slug===p.model),label=m[t('en','fr')][0];
+ $('postHint').textContent=!valid?t('Sample view · enter all dimensions to see your design.','Aperçu indicatif · saisissez toutes les dimensions.'):(custom?t('Select a corner to edit its clear height.','Choisissez un angle pour modifier sa hauteur libre.'):t('All posts share one height. Select any post to edit.','Hauteur commune. Choisissez un poteau pour la modifier.'));
+ corners(p,market).forEach(({label,size},i)=>{
+  keys[i].textContent=label+'\n'+size;
+  tags[i].setAttribute('aria-label',label+' '+size);
+  tags[i].title=label+' · '+size;
+ });
  const heightsNow=[p.height,...(p.posts||[p.height,p.height,p.height])];
  $('postSummary').textContent=valid?heightsNow.map((v,i)=>'ABCD'[i]+' · '+Math.round(v*(metric?1000:304.8))+' mm').join('   ').replace(/   C /,'\nC '):t('Enter every required height to add this design.','Renseignez chaque hauteur requise pour ajouter ce modèle.');
  $('finish').textContent=finishLabel(p.color,market);
@@ -110,7 +122,7 @@ function persist(){
 }
 persist();
 function mode(show){
- $('stage3d').hidden=$('roofControl').hidden=!show;
+ $('postKey').hidden=$('stage3d').hidden=$('roofControl').hidden=!show;
  $('render').hidden=show;
  $('threeMode').setAttribute('aria-pressed',show);
  $('photoMode').setAttribute('aria-pressed',!show);
@@ -156,6 +168,9 @@ function list(){
   const cost=estimate({...p,market});
   const dot=element('i');dot.style.background=ral[p.color];
   info.append(element('strong',describe(p,market)),element('small',finishLabel(p.color,market)));
+  const measurements=measureList(p,market);
+  measurements.open=step===2;
+  info.append(measurements);
   if(step===0){
    const minus=action('−',()=>{p.qty--;persist();list()}),plus=action('+',()=>{p.qty++;persist();list()});
    minus.disabled=p.qty<=1;plus.disabled=p.qty>=20;

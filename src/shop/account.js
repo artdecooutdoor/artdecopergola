@@ -1,3 +1,4 @@
+import {measureList} from './measure.js';
 import {finishPreview,finishBadge} from '../config/finish-preview.js';
 import {finishLabel} from '../config/ral.js';
 import {markets,models} from './catalog.js';
@@ -27,7 +28,7 @@ function commercial(root,order,current){
    copy.querySelector('p').textContent=describe(item,market);
    copy.querySelector('.finish-badge').replaceWith(finishBadge(item.color,market))
   };
-  box.append(b);
+  box.append(b,measureList(item,market));
  }
  root.append(box);
  if(!job){box.append(el('p',t('We are pricing your accessories and delivery. No payment is due yet.','Accessoires et livraison en cours de chiffrage. Aucun paiement pour le moment.')));return}

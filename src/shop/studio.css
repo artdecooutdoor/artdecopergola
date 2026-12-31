@@ -22,3 +22,10 @@ body:has(#bag[open]){overflow:hidden}
 @media(max-width:760px){body:not(.portal) header{gap:9px;padding:0 3vw}body:not(.portal) header img{width:85px}.buyerGrid{grid-template-columns:1fr}.bagLine{grid-template-columns:22px 1fr}.bagLine>b{grid-column:2}#cartActions .btn,#buyer .btn{width:100%}#scene{height:245px}.studio-toolbar{gap:6px}.studio-toolbar span{max-width:105px}.config .preview{padding:13px}.region{font-size:10px}}
 
 #bag .bagLine>b{font:600 15px Mont,Arial,sans-serif;white-space:nowrap}.cartControls b{font:600 14px Mont,Arial,sans-serif}.bagLine strong{display:block}.studio-toolbar button:disabled{opacity:.5}
+
+#stage3d [data-pin]{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:31px;height:31px;border:2px solid #fff;box-shadow:0 1px 6px #0a150d40;background:#204937;color:white;padding:0;font:bold 13px system-ui;cursor:pointer}
+#stage3d [data-pin]:hover,#stage3d [data-pin]:focus-visible{background:#bd6829}
+#postKey{margin-bottom:14px;text-align:left}#postKey>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+#postKey button{color:#173d2f;border:1px solid #d6dfd7;background:#fafcf8;border-radius:8px;font:500 12px/1.5 system-ui;white-space:pre-line;text-align:left;padding:7px 9px;cursor:pointer;overflow-wrap:anywhere}
+#postKey button:hover{border-color:#214534}#postKey button::first-line{font-weight:700}
+#postHint{font-size:12px;line-height:1.4}

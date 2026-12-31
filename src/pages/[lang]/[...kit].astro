@@ -61,7 +61,9 @@ const steps=[
 <div class="pair config"><div class="preview">
 <div class="studio-toolbar"><button type="button" id="threeMode" aria-pressed="true">3D</button><button type="button" id="photoMode" aria-pressed="false">{t('Finish','Finition')}</button><span>{t('Drag to rotate','Glissez pour tourner')}</span></div>
 <div id="stage3d"><canvas id="scene" tabindex="0" aria-label={t('3D pergola. Drag or use the arrow keys.','Pergola 3D. Utilisez les flèches.')}></canvas>
+{['A','B','C','D'].map(code=><button hidden type="button" data-pin={code}>{code}</button>)}
 <div class="view-tools"><button data-view="in" aria-label="Zoom +">+</button><button data-view="out" aria-label="Zoom −">−</button><button data-view="reset" aria-label={t('Reset view','Réinitialiser')}>↺</button></div></div>
+<div id="postKey"><small id="postHint"></small><div>{['A','B','C','D'].map(code=><button type="button" data-corner={code}></button>)}</div></div>
 <label id="roofControl">{t('Roof opening','Ouverture du toit')} <input type="range" min="0" max="100" value="36" aria-label={t("Roof opening","Ouverture du toit")} id="opening"/><output id="percent">36%</output></label>
 <img id="render" hidden style="opacity:0" alt={name} loading="lazy"/>
 <p id="spec"></p><small>{t('Screen colours are approximate. Check a physical RAL sample before confirming.','Aperçu de la finition. Les dimensions figurent dans le résumé.')}</small>

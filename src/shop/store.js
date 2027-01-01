@@ -13,7 +13,8 @@ let slide=0;
 for(const key of ['prev','next'])$(key)?.addEventListener('click',()=>{
  slide=(slide+(key==='prev'?models.length-1:1))%models.length;
  const m=models[slide],img=document.querySelector('.lead');
- img.src='/images/products/'+m.photo+'.webp'; img.alt=m[t('en','fr')][0];
+ img.srcset=[560,960,1440].map(w=>'/images/kits/'+m.photo+'-'+w+'.webp '+(m===models[1]&&w===1440?1088:w)+'w').join(', ');
+ img.src='/images/kits/'+m.photo+'-960.webp'; img.alt=m[t('en','fr')][0];
  $('caption').textContent=img.alt+' ↗';$('caption').href='/'+market+'/'+m.slug+'/';
 });
 const read=()=>({...Object.fromEntries(new FormData(form)),zip:fields.zip.checked,glass:fields.glass.checked,market,width:fields.width.valueAsNumber,depth:fields.depth.valueAsNumber,height:fields.height.valueAsNumber,posts:fields.postMode.value==='custom'?['B','C','D'].map(c=>fields['post'+c].valueAsNumber):undefined,light:fields.light.checked,});
@@ -87,7 +88,7 @@ function update(){
  const heightsNow=[p.height,...(p.posts||[p.height,p.height,p.height])];
  $('postSummary').textContent=valid?heightsNow.map((v,i)=>'ABCD'[i]+' · '+Math.round(v*(metric?1000:304.8))+' mm').join('   ').replace(/   C /,'\nC '):t('Enter every required height to add this design.','Renseignez chaque hauteur requise pour ajouter ce modèle.');
  $('finish').textContent=finishLabel(p.color,market);
- showFinish('/images/products/'+m.render,p.color);
+ if(!$('render').hidden)showFinish('/images/products/'+m.render,p.color);
  $('render').alt=label+' · '+$('finish').textContent;
  $('spec').textContent=label+' • '+(cost?p.width+' × '+p.depth+(valid?' × '+p.height:'')+' '+unit:'—')+' • '+finishLabel(p.color,market);
  $('total').textContent=cost?(cost.rate?money(cost.total):t('By quote','Sur devis')):'—';
@@ -123,21 +124,30 @@ function persist(){
 persist();
 function mode(show){
  $('postKey').hidden=$('stage3d').hidden=$('roofControl').hidden=!show;
- $('render').hidden=show;
+ $('render').hidden=show;if(!show)update();
  $('threeMode').setAttribute('aria-pressed',show);
  $('photoMode').setAttribute('aria-pressed',!show);
 }
 $('photoMode').onclick=()=>mode(false);
-$('threeMode').onclick=()=>mode(true);
 function draw(){
  $('percent').textContent=$('opening').value+'%';
  if(viewer&&latest)viewer(latest,+$('opening').value/100);
 }
 $('opening').oninput=draw;
+let started=false;function startViewer(){if(started)return;started=true;
 import('./viewer.js').then(m=>{viewer=m.createViewer($('scene'));draw()}).catch(()=>{
  mode(false);$('threeMode').disabled=true;
  document.querySelector('.studio-toolbar span').textContent=t('3D unavailable · finish preview','Aperçu de finition uniquement')
 });
+}
+if(location.hash==='#design'||!('IntersectionObserver' in window))startViewer();
+else{
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){observer.disconnect();startViewer()}
+ },{rootMargin:'250px'});
+ observer.observe($('stage3d'));
+}
+$('threeMode').onclick=()=>{mode(true);startViewer()};
 function previewDesign(p){
  if(!estimate(p))return;
  latest=p;draw()

@@ -1,0 +1,40 @@
+const {chromium}=require(process.env.PLAYWRIGHT_PATH||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.BROWSER_PATH,headless:true,args:['--enable-unsafe-swiftshader']});
+ try{
+ const p=await b.newPage({viewport:{width:390,height:844}});
+ const host='https://artdecopergola.com',errors=[];
+ p.setDefaultTimeout(18000);
+ p.on('pageerror',e=>errors.push(e.message));
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url()),file='dist'+u.pathname+(u.pathname.endsWith('/')?'index.html':'');
+  if(u.origin!==host)return r.abort();
+  if(!fs.existsSync(file)){errors.push(file);return r.abort()}
+  return r.fulfill({path:file});
+ });
+ for(const lang of ['en-us','en-ca','fr-ca']){
+  await p.goto(host+'/'+lang+'/');
+  await p.waitForSelector('#heightLabel:not(:empty)');
+  assert.equal(await p.locator('.reading a:visible').count(),3);
+  const initial=await p.locator('.lead').evaluate(img=>img.currentSrc);
+  assert(initial.endsWith('-560.webp'),initial);
+  assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/viewer.'))),false);
+  await p.click('#next');
+  await p.waitForFunction(()=>document.querySelector('.lead').currentSrc.includes('retractable-pergola-roofs-'));
+  const links=await p.locator('.reading a').evaluateAll(nodes=>nodes.map(n=>n.href));
+  for(const link of links){
+   await p.goto(link);
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.equal(await p.locator('article section').count(),4);
+   assert(await p.locator('aside img').evaluate(img=>img.naturalWidth>0));
+  }
+  await p.click('header .btn');
+  await p.locator('[data-pin="A"]').waitFor();
+  await p.click('#photoMode');
+  await p.waitForFunction(()=>document.querySelector('#render').naturalWidth>0).catch(async e=>{console.log(errors,await p.locator('#render').evaluate(el=>[el.outerHTML,el.getBoundingClientRect(),getComputedStyle(el).display]),await p.locator('#photoMode').getAttribute('aria-pressed'));throw e});
+  console.log('PASS',lang,'mobile guides, images, lazy 3D and finish');
+ }
+ assert.deepEqual(errors,[]);
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

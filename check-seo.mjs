@@ -17,6 +17,12 @@ for(const url of urls){
  if(/^\/(en-us|en-ca|fr-ca)\//.test(path)){for(const l of ['en-US','en-CA','fr-CA','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en-us':l.toLowerCase())+path.slice(6)+'"'),'alternate '+l)}else for(const l of ['en','az','ru','x-default'])check(html.includes('hreflang="'+l+'" href="'+site+'/'+(l==='x-default'?'en':l)+path.slice(3)+'"'),'alternate '+l);
  const graph=html.match(/<script[^>]*application\/ld\+json[^>]*>(.*?)<\/script>/s)?.[1];
  check(graph&&JSON.parse(graph)['@graph'].length>=2,'schema');
+ if(path.includes('/products/')&&!path.endsWith('/products/')){
+  const home=path.slice(0,4),collection=home+'products/';
+  const crumbs=JSON.parse(graph)['@graph'].find(x=>x['@type']==='BreadcrumbList')?.itemListElement;
+  check(JSON.stringify(crumbs?.map(x=>x.item))===JSON.stringify([site+home,site+collection,url]),'product breadcrumbs');
+  check(read('dist/_redirects').split(/\r?\n/).includes(path+'products/ '+collection+' 301'),'legacy breadcrumb redirect');
+ }
  const image=html.match(/property="og:image" content="([^"]+)/)?.[1];
  check(image&&fs.existsSync('dist'+new URL(image).pathname),'image');
  if(path.includes('/products/'))check(html.includes('href="'+path.slice(0,3)+'/contact/'),'contact');

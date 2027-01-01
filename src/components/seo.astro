@@ -29,8 +29,9 @@ const canonicalURL = localized(locale);
 const alternateUrls = {en:localized('en'),az:localized('az'),ru:localized('ru')};
 const imageURL = origin+(item && catalog.indexOf(item)<6 ? '/images/products/'+(item.slug==='retractable-pergola-roof'?'retractable-pergola-roofs':item.slug)+'.webp' : '/images/hero/pergola-white.webp');
 const org={'@type':'Organization','@id':origin+'/#org',name:'ArtDeco Outdoor',url:origin+'/'};
+const homeURL = origin+'/'+locale+'/';
 const graph:any[]=[org,{'@type':path==='products'?'CollectionPage':'WebPage',name:title,url:canonicalURL,inLanguage:locale,description,publisher:{'@id':org['@id']}}];
-if(item)graph.push({'@type':'Service',name:title,url:canonicalURL,description,provider:{'@id':org['@id']}},{'@type':'BreadcrumbList',itemListElement:[['ArtDeco',localized(locale)],[pages.products[langIndex][0],localized(locale)+'products/'],[title,canonicalURL]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
+if(item)graph.push({'@type':'Service',name:title,url:canonicalURL,description,provider:{'@id':org['@id']}},{'@type':'BreadcrumbList',itemListElement:[['ArtDeco',homeURL],[pages.products[langIndex][0],homeURL+'products/'],[title,canonicalURL]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
 ---
 {visible ? <script type="application/ld+json" is:inline set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')} /> : <meta name="robots" content="noindex,follow"/>}
 

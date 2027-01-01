@@ -1,3 +1,4 @@
+import {describe} from '../../src/shop/cart.js';
 import {decode,encode,transition,steps} from '../../src/shop/workflow.js';
 import {finishLabel,ral} from '../../src/config/ral.js';
 const stages=['review','quoted','approved','building','shipped','delivered','cancelled'];
@@ -48,7 +49,11 @@ export async function notify(sql,env,seq){
    if(!sent)await send(env,env.ORDER_ADMIN_EMAIL||'artdeco.can@gmail.com','ArtDeco | TKN invitation failed '+row.ref,'https://artdecopergola.com/orders-admin/?ref='+row.ref,'factory-error-'+seq).catch(()=>{});
   }
  }
- const text=[t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,finish,row.note,
+ const receipt=items&&row.stage==='review';
+ const text=[receipt?t('Your ArtDeco quote request','Votre demande de devis ArtDeco')+' '+row.ref:t('Your ArtDeco order','Votre commande ArtDeco')+' '+row.ref,stage,
+  receipt&&t('No payment has been taken. We will review your dimensions, options and delivery costs before emailing a quote. Production requires payment and your approval of the technical drawing.','Aucun paiement effectué. Nous vérifierons les dimensions, les options et les frais de livraison avant de vous envoyer un devis. La fabrication nécessite un paiement et votre validation du plan technique.'),
+  receipt?items.map((item,i)=>(i+1)+'. '+describe(item,market)).join('\n'):finish,row.note,
+  receipt&&t('Use this email address to sign in and review your measurements. If you did not request a quote, you can ignore this email.','Connectez-vous avec cette adresse courriel pour vérifier vos mesures. Si vous n’avez pas demandé de devis, ignorez ce message.'),
   row.job?.total&&t('Order total ','Total ')+currency+' '+(row.job.total/100).toFixed(2),
   row.job?.version&&t('Drawing version ','Version du plan ')+row.job.version,
   row.carrier&&t('Carrier: ','Transporteur : ')+row.carrier,

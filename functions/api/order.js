@@ -1,3 +1,4 @@
+import {notify} from './admin.js';
 import {kit,priceCart,describe} from '../../src/shop/cart.js';
 import {finishLabel,ral} from '../../src/config/ral.js';
 import {markets,estimate,models} from '../../src/shop/catalog.js';
@@ -68,6 +69,17 @@ export async function onRequestPost({request,env}) {
  try {
  const res=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'order-'+p.id},body:JSON.stringify({from:env.FROM_EMAIL||'ArtDeco Outdoor <orders@artdecopergola.com>',to:[env.ADMIN_EMAIL||'artdeco.can@gmail.com'],reply_to:p.email,subject,text,html})});
  if(!res.ok||!(await res.json()).id) return reply(502,{error:'delivery'});
+ // An order retry must never create a second receipt or reopen a progressed order.
+ if(items){
+  const sql=(query,...args)=>env.ORDERS.prepare(query).bind(...args);
+  try{
+   const event=await sql("INSERT INTO kit_events(ref,stage) SELECT ?,'review' WHERE NOT EXISTS(SELECT 1 FROM kit_events WHERE ref=?) RETURNING seq",ref,ref).first();
+   if(event){
+    const count=await sql("SELECT count(*) AS n FROM kit_orders WHERE email=? AND created>unixepoch()-3600",p.email.toLowerCase()).first();
+    if(count.n<=5)await notify(sql,env,event.seq);
+   }
+  }catch{console.error('Receipt pending',ref)}
+ }
  return reply(200,{ref,price,account:!!env.ORDERS});
  }catch{return reply(502,{error:'delivery'})}
 }

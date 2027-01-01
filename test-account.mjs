@@ -82,12 +82,28 @@ for(const posts of [[8,9],[8,9,99],null])assert.equal((await call({...cartOrder,
 const placed=await call(cartOrder,'',onRequestPost);
 assert.equal(placed.status,200);
 const cartRef=(await placed.json()).ref;
+assert.equal(msg.to[0],cartOrder.email);assert.ok(msg.text.includes('No payment has been taken')&&msg.text.includes('/en-us/account/')&&!msg.text.includes('orders-admin'));
 assert.ok(msg.text.includes('Front ZIP')&&msg.text.includes('RAL 8014'));
 assert.equal((await call({...cartOrder,items:[{...order,qty:0}]},'',onRequestPost)).status,422);
 await call({action:'login',market:'en-us',email:cartOrder.email});await task;
 const access=await call({action:'verify',token:msg.text.split('#access=')[1]});
 const client=access.headers.get('set-cookie').split(';')[0];
-let seq=0;
+let seq=db.prepare('SELECT seq FROM kit_events WHERE ref=?').get(cartRef).seq;
+assert.equal((await call(cartOrder,'',onRequestPost)).status,200);
+assert.equal(db.prepare('SELECT count(*) AS n FROM kit_events WHERE ref=?').get(cartRef).n,1);
+const french={...cartOrder,id:crypto.randomUUID(),email:'fr@example.com',market:'fr-ca',postal:'M5V 2T6'};
+const frRequest=await call(french,'',onRequestPost);
+assert.equal(frRequest.status,200);
+assert.ok(msg.text.includes('Aucun paiement')&&msg.text.includes('/fr-ca/account/'));
+const mailer=global.fetch;
+global.fetch=async(u,opt)=>JSON.parse(opt.body).to[0]==='failed@example.com'?new Response('',{status:503}):mailer(u,opt);
+const failed=await call({...cartOrder,id:crypto.randomUUID(),email:'failed@example.com'},'',onRequestPost);
+assert.equal(failed.status,200);
+const failedRef=(await failed.json()).ref;
+const pending=db.prepare('SELECT e.seq,m.state FROM kit_events e JOIN kit_mail m ON m.seq=e.seq WHERE ref=?').get(failedRef);
+assert.equal(pending.state,'failed');global.fetch=mailer;
+assert.equal((await (await staff({action:'retry',ref:failedRef,seq:pending.seq},staffCookie)).json()).state,'sent');
+console.log('PASS customer receipt EN/FR, duplicate prevention, failed receipt retry');
 async function advance(step,extra={},expected=200){
  const response=await staff({action:'update',ref:cartRef,seq,step,...extra},staffCookie);
  assert.equal(response.status,expected,step);
@@ -123,7 +139,7 @@ import {onRequest as factory} from './functions/api/factory.js';
 {
 const newOrder={...cartOrder,id:crypto.randomUUID(),email:'factory-client@example.com',plan:'full'};
 const fref=(await (await call(newOrder,'',onRequestPost)).json()).ref;
-let fseq=0;
+let fseq=db.prepare('SELECT seq FROM kit_events WHERE ref=?').get(fref).seq;
 const manage=async(action,extra={})=>staff({ref:fref,action,seq:fseq,...extra},staffCookie);
 const update=async(step,extra={})=>{
  const res=await manage('update',{step,...extra});

@@ -69,7 +69,7 @@ function commercial(root,order,current){
 
 function render(order){
  const {ref,details:d,events,created}=order,root=$('detail');
- const history=[{stage:'review',created},...events],current=history.at(-1);
+ const history=events[0]?.stage==='review'?[...events]:[{stage:'review',created},...events],current=history.at(-1);
  img.alt=title(d)+' · '+finishLabel(d.color,market);
  preview('/images/products/'+models.find(m=>m.slug===d.model).render,d.color);
  const intro=el('div',null,'project-head'),copy=el('div');

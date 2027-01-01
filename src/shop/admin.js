@@ -171,7 +171,7 @@ function details(o){
   }
   $('events').append(line);
  }
- $('events').append(el('small','Sorğu alındı · '+date(o.created)));
+ if(o.events[0]?.stage!=='review')$('events').append(el('small','Sorğu alındı · '+date(o.created)));
 }
 fields.stage.onchange=()=>$('ship').hidden=fields.stage.value!=='shipped';
 const supplier=el('button');

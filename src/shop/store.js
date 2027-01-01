@@ -240,7 +240,7 @@ buyer.onsubmit=async e=>{
   if(demo)try{sessionStorage.setItem('kit-'+market,JSON.stringify({ref:out.ref,created:Math.floor(Date.now()/1000),events:[],details:{...cart[0],items:cart,market,town:region.country,postal:'',currency:region.currency,total:out.price.total}}))}catch{}
   else track('quote_requested');
   cart=[];persist();buyer.reset();lastBody='';go(3);
-  $('result').textContent=out.ref+' · '+(demo?t('Test only. Nothing sent.','Simulation sans envoi.'):t('We will email your quote. No payment taken.','Devis par courriel. Aucun paiement effectué.'));
+  $('result').textContent=out.ref+' · '+(demo?t('Test only. Nothing sent.','Simulation sans envoi.'):t('Request received. Keep this number and sign in to My orders with your email. We will email your quote. No payment taken.','Demande reçue. Gardez ce numéro et consultez Mes commandes avec votre adresse courriel. Devis par courriel. Aucun paiement effectué.'));
  }catch{
   $('result').textContent=t('Submission not confirmed. Retry without changing your details or contact us.','Envoi non confirmé. Réessayez sans modifier vos données ou contactez-nous.')
  }finally{locked=false;all.forEach(x=>x.disabled=false);$('result').focus()}

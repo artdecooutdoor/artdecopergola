@@ -28,7 +28,7 @@ export async function synchronize(env,ref,notify){
  const d=JSON.parse(row.details);
  if(!d.items)return false;
  const last=decode(await sql('SELECT * FROM kit_events WHERE ref=? ORDER BY seq DESC LIMIT 1',ref).first());
- if(last&&!last.job)return false;
+ if(last&&!last.job&&last.stage!=='review')return false;
  const o={ref,seq:last?.seq||0},prev=last?.job,step=prev?.step||'start',currency=d.currency;
  const items=manifest(d);
  const dest={country:d.market==='en-us'?'US':'CA',town:d.town,postal:d.postal,site:d.site,unload:d.unload};

@@ -26,6 +26,15 @@ for(const button of sizes)button.onclick=()=>{
  fields.width.value=w;fields.depth.value=d;
  update();
 };
+for(const link of document.querySelectorAll('[data-example]')){
+ link.addEventListener('click',()=>{
+  if(locked)return;
+  const button=sizes.find(b=>b.dataset.size===link.dataset.example);
+  if(!button)return;
+  fields.model.value=link.dataset.roof;
+  button.click();
+ });
+}
 const params=new URLSearchParams(location.search);
 const campaign=Object.fromEntries(['utm_source','utm_medium','utm_campaign'].flatMap(k=>{
  const v=params.get(k);

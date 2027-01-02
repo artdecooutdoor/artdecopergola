@@ -1,7 +1,7 @@
 ---
 import {guides} from '../../shop/guides.js';
 import {ralColors} from '../../config/ral.js';
-import {markets,models,colors} from '../../shop/catalog.js';
+import {markets,models,colors,estimate} from '../../shop/catalog.js';
 import '../../shop/store.css';
 import '../../shop/premium.css';
 import '../../shop/studio.css';
@@ -12,8 +12,33 @@ const {lang,kit}=Astro.params;
 const market=markets[lang],fr=lang==='fr-ca',us=lang==='en-us',t=(a,b)=>fr?b:a;
 const base='/'+lang+'/', site='https://artdecopergola.com', model=models.find(m=>m.slug===kit), sel=model||models[0];
 const info=m=>m[fr?'fr':'en'];
-const name=info(sel)[0], title=(model?name:t('Custom pergola kits','Pergolas sur mesure'))+' | '+market.country+' · ArtDeco Outdoor';
-const desc=model?info(sel)[1]+t(" Estimate in "+market.currency+" for "+market.country+"."," Estimation en dollars canadiens."):t('Design a louvered or retractable pergola for your patio in '+market.country+'. Compare finishes, estimate your kit and request freight to your '+(us?'ZIP':'postal')+' code.','Configurez votre pergola sur mesure au Canada. Comparez les lames et la toile, estimez le prix en dollars canadiens et demandez le tarif de livraison.');
+const retract=model===models[1];
+const buyer= !model ? {
+ title:'Custom Aluminum Pergola Kits USA | ArtDeco Outdoor',
+ desc:'Compare motorized louvered and retractable pergola kits for your US patio. Preview six matte finishes, check sizes in 3D and request delivery to your ZIP code.',
+ heading:'Custom aluminum pergola kits',
+ intro:'Choose a roof for the way you use your patio. Tilt aluminum blades to adjust the light or draw back a fabric canopy for an open view of the sky.',
+ question:'How do I buy a motorized pergola online?',
+ detail:'Start with an example below, then enter your clear height and check each post. Save the design in your cart and send a quote request with your ZIP code. You can review freight and the final scope before committing to a purchase.'
+} : retract ? {
+ title:'Custom Retractable Pergola Kits USA | ArtDeco Outdoor',
+ desc:'Design a retractable fabric pergola for your US patio. Choose width, projection and finish, check canopy clearance and request a custom quote online.',
+ heading:'Retractable pergola kits',
+ intro:'Open the canopy for morning light and extend it over the table at lunch. Preview your frame in six matte finishes and request a custom quote.',
+ question:'How much of the sky will stay open?',
+ detail:'Ask for the depth of the folded canopy and its position on the drawing. A stack at the house can shade an adjoining window. A stack at the far edge can interrupt the view from the patio. Include a photo of the wall and the height above your doors with your project notes.'
+} : {
+ title:'Luxury Bioclimatic Pergola USA | Motorized Louvers | ArtDeco',
+ desc:'Design a motorized bioclimatic pergola with adjustable aluminum louvers. Compare US kit estimates by size, preview six matte RAL finishes and request freight.',
+ heading:'Bioclimatic pergolas',
+ intro:'Motorized aluminum louvers turn in place to change the light and airflow above your patio. Compare kit estimates in USD before requesting delivery.',
+ question:'What does a motorized louvered pergola cost?',
+ detail:'Compare the same tilting roof at three sizes. Crating is included in the kit estimate. Check the clearance above the beam for rotating blades and confirm the drainage outlet position on your drawing.'
+};
+const samples=[[10,12],[13,13],[12,16]];
+const kitPrice=(width,depth)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0}).format(estimate({market:'en-us',model:models[0].slug,width,depth,unit:'ft',color:'7016',light:false}).total);
+const name=info(sel)[0], title=us?buyer.title:(model?name:t('Custom pergola kits','Pergolas sur mesure'))+' | '+market.country+' · ArtDeco Outdoor';
+const desc=us?buyer.desc:model?info(sel)[1]+t(" Estimate in "+market.currency+" for "+market.country+"."," Estimation en dollars canadiens."):t('Design a louvered or retractable pergola for your patio in '+market.country+'. Compare finishes, estimate your kit and request freight to your '+(us?'ZIP':'postal')+' code.','Configurez votre pergola sur mesure au Canada. Comparez les lames et la toile, estimez le prix en dollars canadiens et demandez le tarif de livraison.');
 const url=site+base+(kit?kit+'/':'');
 const photo=m=>'/images/kits/'+m.photo+'-960.webp';
 const variants=m=>[560,960,1440].map(w=>'/images/kits/'+m.photo+'-'+w+'.webp '+(m===models[1]&&w===1440?1088:w)+'w').join(', ');
@@ -33,7 +58,16 @@ const steps=[
 <link rel="alternate" hreflang="x-default" href={site+'/en-us/'+(kit?kit+'/':'')}/>
 <meta property="og:image" content={site+photo(sel)}/><meta property="og:title" content={title}/><meta property="og:description" content={desc}/><meta property="og:url" content={url}/><link rel="icon" href="/favicon.svg"/>
 <script is:inline type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph})}/>
-</head>
+<style>
+#kit-prices{background:#eff3eb;border-radius:24px;padding:clamp(22px,4vw,58px);box-sizing:border-box}
+#kit-prices p{max-width:75ch;line-height:1.6;margin:18px 0}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px;margin:28px 0}
+.examples a{display:grid;gap:12px;padding:24px;background:#fff;border:1px solid #d5dfd3;border-radius:16px;text-decoration:none;color:#204535}
+.examples a:is(:hover,:focus-visible){border-color:#204535}
+.examples strong{font:normal 32px Georgia}
+.examples span{font-size:15px}
+body[data-market="en-us"] h1{font-size:clamp(36px,5vw,76px);overflow-wrap:break-word}
+</style></head>
 <body data-market={lang}>
 <header><a href={base}><img src="/images/logos/artdeco-logo-dark.svg" alt="ArtDeco Outdoor" width="150" height="38"/></a>
 <nav><a href={base+'#collection'}>{t('Pergolas','Pergolas')}</a><a href="#guide">{t('Planning guide','Guide de projet')}</a><a href="#delivery">{t('Delivery','Livraison')}</a></nav>
@@ -43,9 +77,10 @@ const steps=[
 <main>
 <section class="hero"><div class="copy">
 <label class="tag">ArtDeco Outdoor &nbsp; / &nbsp; {market.country}</label>
-<h1>{model?name:<>{t('Your terrace,','Votre terrasse,')}<br/><em>{t('in any light.','à toute heure.')}</em></>}</h1>
-<p>{model?info(sel)[1]:t('Custom pergolas for long lunches and late evenings. Choose your roof, size and finish, then preview your price in '+market.currency+'.','Une pergola sur mesure pour les repas en plein air. Choisissez le toit, les dimensions et la finition pour obtenir une estimation en dollars canadiens.')}</p>
+<h1>{us?buyer.heading:model?name:<>{t('Your terrace,','Votre terrasse,')}<br/><em>{t('in any light.','à toute heure.')}</em></>}</h1>
+<p>{us?buyer.intro:model?info(sel)[1]:t('Custom pergolas for long lunches and late evenings. Choose your roof, size and finish, then preview your price in '+market.currency+'.','Une pergola sur mesure pour les repas en plein air. Choisissez le toit, les dimensions et la finition pour obtenir une estimation en dollars canadiens.')}</p>
 <a class="btn" href="#design">{t('Design in 3D','Configurer en 3D')} <span>↗</span></a>
+{us&&<a href="#kit-prices" class="quiet">{retract?'Quote options':'Compare kit prices'} ↓</a>}
 <a class="quiet" href={model?'#guide':'#collection'}>{model?t('Planning guide','Guide de projet'):t('Explore the collection','Voir la collection')} ↓</a>
 </div><figure><img class="lead" fetchpriority="high" src={photo(sel)} srcset={variants(sel)} sizes="(max-width: 760px) 94vw, 54vw" alt={name} width="960" height={sel===models[0]?960:847}/>
 <figcaption><a id="caption" href={base+sel.slug+'/'}>{name} ↗</a>{!model&&<div><button type="button" id="prev" aria-label={t('Previous','Précédent')}>←</button><button type="button" id="next" aria-label={t('Next','Suivant')}>→</button></div>}</figcaption></figure></section>
@@ -75,7 +110,7 @@ const steps=[
 <div class="finish-grid">{ralColors.map(({code,hex})=><label class="swatch"><input type="radio" name="color" value={code} checked={code==='7016'} aria-label={colors[code][fr?2:1]+' RAL '+code} style={'background:'+hex}/><span>{code}</span></label>)}</div></fieldset>
 <label>{t('Roof system','Type de toit')}<select name="model">{models.map(m=><option value={m.slug} selected={sel===m}>{info(m)[0]}</option>)}</select></label>
 <div class="sizes" role="group" aria-label={t('Popular sizes in feet','Dimensions populaires en pieds')}>
-{[[10,12],[13,13],[12,16]].map(([w,d])=><button type="button" data-size={w+','+d}>{w} × {d} {t('ft','pi')}</button>)}
+{samples.map(([w,d])=><button type="button" data-size={w+','+d}>{w} × {d} {t('ft','pi')}</button>)}
 </div>
 <div class="fields"><label>{t('Width','Largeur')}<input name="width" type="number" required step="any" value="13"/></label><label>{t('Projection','Profondeur')}<input name="depth" type="number" required step="any" value="13"/></label><label>{t('Units','Unités')}<select name="unit"><option value="ft">{t('ft','pi')}</option><option value="m">m</option></select></label></div>
 <small id="limits"></small>
@@ -159,6 +194,14 @@ const steps=[
 <p id="result" role="status" tabindex="-1"></p>
 <div id="done" hidden><a class="btn" href={base+'account/'}>{t('Track my order','Suivre ma commande')} →</a></div>
 </dialog>
+{us&&<section id="kit-prices" class="block">
+<div class="tag">{retract?'Custom quote':'Louvered kit estimates · USD'}</div>
+<h2>{buyer.question}</h2><p>{buyer.detail}</p>
+<div class="examples">{samples.map(([w,d])=><a href="#design" data-example={w+','+d} data-roof={sel.slug}>
+<span>{w} × {d} ft · {w*d} sq ft</span><strong>{retract?'By quote':kitPrice(w,d)}</strong><span>Design this size ↗</span></a>)}</div>
+<p>{retract?'The fabric system is priced individually.':'Estimates cover the motorized louvered kit and crating.'} Ask for separate pricing for accessories, freight, duties, taxes, unloading and installation. Sending a request does not charge your card.</p>
+<a href={base+(retract?models[0]:models[1]).slug+'/'}>{retract?'Compare motorized louver prices':'Explore retractable fabric roofs'} ↗</a>
+</section>}
 <section id="guide" class="block"><div class="tag">{model?'02':'03'} &nbsp; / &nbsp; {t('Planning guide','Guide de projet')}</div><h2>{t('Before you build.','Avant le montage.')}</h2>
 {model&&<p>{info(sel)[2]}</p>}
 <div class="steps">{steps.map(([a,b],i)=><article><span>0{i+1}</span><h3>{a}</h3><p>{b}</p></article>)}</div>

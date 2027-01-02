@@ -70,6 +70,23 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   await p.waitForFunction(()=>document.querySelector('#render').naturalWidth>0).catch(async e=>{console.log(errors,await p.locator('#render').evaluate(el=>[el.outerHTML,el.getBoundingClientRect(),getComputedStyle(el).display]),await p.locator('#photoMode').getAttribute('aria-pressed'));throw e});
   console.log('PASS',lang,'mobile guides, images, lazy 3D and finish');
  }
+ for(const slug of ['','louvered-pergola/','retractable-pergola/']){
+  await p.goto(host+'/en-us/'+slug);
+  await p.waitForSelector('#heightLabel:not(:empty)');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const cards=p.locator('[data-example]');
+  assert.equal(await cards.count(),3);
+  for(const card of await cards.all()){
+   const expected=await card.locator('strong').innerText();
+   await card.click();
+   const actual=await p.locator('#total').textContent();
+   assert.equal(actual.replace(/USD|\s/g,''),expected.replace(/[$\s]/g,''));
+   assert.equal(await p.locator('#order [name="model"]').inputValue(),await card.getAttribute('data-roof'));
+   assert.equal(await p.locator('#order [name="depth"]').inputValue(),(await card.getAttribute('data-example')).split(',')[1]);
+   assert.equal(await p.locator('[name="width"]').first().inputValue(),(await card.getAttribute('data-example')).split(',')[0]);
+  }
+  console.log('PASS US size and price',slug||'home');
+ }
  assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

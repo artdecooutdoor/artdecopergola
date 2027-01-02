@@ -48,8 +48,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
   if(lang==='en-us'){
    const local=await p.locator('.local a').evaluateAll(as=>as.map(a=>a.href));
-   assert.equal(new Set(local).size,16);
-   assert.equal(await p.locator('.local h3').count(),7);
+   assert.equal(new Set(local).size,24);
+   assert.equal(await p.locator('.local h3').count(),12);
+   for(const [term,count] of [['Texas',5],['san jose',1],['Las Vegas',1],['xyz',0],['',24]]){
+    await p.fill('#city-query',term);
+    assert.equal(await p.locator('.local a:visible').count(),count);
+   }
    for(const url of local){
     await p.goto(url);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

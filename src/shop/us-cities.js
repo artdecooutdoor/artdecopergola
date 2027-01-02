@@ -382,5 +382,197 @@ export const cities = [
         "Plano city contacts · Building Inspections"
       ]
     ]
+  },
+  {
+    "name": "Atlanta",
+    "state": "Georgia",
+    "focus": "Mature trees",
+    "title": "Planning an Atlanta pergola beneath mature trees",
+    "description": "Compare two pergola layouts for a wooded Atlanta yard. Map tree roots, construction access and roof clearance before choosing post locations.",
+    "topic": "atlanta-pergola",
+    "sections": [
+      [
+        "Map the work area as well as the roof",
+        "Mark trunks, visible roots and low branches on a sketch. Add the route that long beams would take from the street. A frame may fit between the trees even when the delivery crew has no room to turn a beam."
+      ],
+      [
+        "Compare a shifted frame with a shorter one",
+        "Draw a 12 × 14 ft frame, then slide the outline two feet toward the house. Compare that with a 12 × 12 ft layout in the original position. Take both sketches to an arborist before choosing where to excavate."
+      ],
+      [
+        "Local review",
+        "Ask the Atlanta Arborist Division what tree protection information to include with your plan. Show both the proposed post locations and the temporary staging area.",
+        "tel:+14043306874",
+        "Atlanta Arborist Division · 404-330-6874"
+      ]
+    ]
+  },
+  {
+    "name": "Boston",
+    "state": "Massachusetts",
+    "focus": "Roof deck access",
+    "title": "Planning a pergola on a Boston roof deck",
+    "description": "Check roof deck access, usable headroom and delivery options for a Boston pergola before requesting fabrication drawings.",
+    "topic": "boston-pergola",
+    "sections": [
+      [
+        "Start at the street entrance",
+        "Record the tightest stair turn, roof hatch opening and clear space above the last step. Request the length of the longest rigid component as well as the packed crate dimensions. Ask a local installer to price any separate lifting service."
+      ],
+      [
+        "Keep the roof accessible",
+        "Mark the hatch swing, drains and existing equipment on the deck plan. Show the fabric stack or moving louvers in their open position. Have a local engineer assess the existing structure and the proposed attachment before approving the layout."
+      ],
+      [
+        "Local review",
+        "Boston publishes separate guidance for roof deck work. Tell Inspectional Services how many homes are in the building and ask what additional review applies to the overhead frame.",
+        "https://content.boston.gov/permitting/projects/install-or-repair-roof-deck",
+        "Boston roof deck guidance"
+      ]
+    ]
+  },
+  {
+    "name": "Las Vegas",
+    "state": "Nevada",
+    "focus": "Late afternoon sun",
+    "title": "Choosing a pergola for a west-facing Las Vegas patio",
+    "description": "Plan shade for a Las Vegas patio at dinner time. Compare a rotating roof, retractable canopy and a west-facing ZIP screen.",
+    "topic": "las-vegas-pergola",
+    "sections": [
+      [
+        "Test the low sun from a seated position",
+        "Take photos from the dining chairs an hour before dinner and again as you sit down. Mark where glare enters below the beam. A wider roof may add shade at noon while leaving that line of sight exposed."
+      ],
+      [
+        "Price the screen separately",
+        "Compare the same frame with adjustable louvers and with a fabric canopy. Then add a single screen to the exposed opening. Ask for the clear walking width beside its track and the operating limits for each moving component."
+      ],
+      [
+        "Local review",
+        "Check whether the property is inside the City of Las Vegas. For a city address, ask permit staff how to describe a motorized patio cover with a retractable side screen.",
+        "tel:+17022291081",
+        "Las Vegas permit technicians · 702-229-1081"
+      ]
+    ]
+  },
+  {
+    "name": "Nashville",
+    "state": "Tennessee",
+    "focus": "Sloped backyards",
+    "title": "Measuring a Nashville pergola on a sloping patio",
+    "description": "Prepare four corner measurements for a Nashville patio. Compare a level dining area with a separate pergola on a lower terrace.",
+    "topic": "nashville-pergola",
+    "sections": [
+      [
+        "Label each corner on the sketch",
+        "Face the yard from the house and label the corners clockwise. Use one fixed reference for all four surface elevations. Record differences in inches and identify whether the final paving is already in place."
+      ],
+      [
+        "Compare the two levels",
+        "If one corner falls beyond a step, try moving the whole footprint onto the lower terrace. Show the step edge and the walkway back to the house. Ask the installer to confirm finished beam clearance at each corner before any post is cut."
+      ],
+      [
+        "Local review",
+        "Ask Metro Codes how it will classify the proposed freestanding or attached frame. Include a side view of the grade change with your inquiry.",
+        "https://www.nashville.gov/departments/codes/construction-and-permits/residential-building-permits",
+        "Nashville residential permit procedures"
+      ]
+    ]
+  },
+  {
+    "name": "Charlotte",
+    "state": "North Carolina",
+    "focus": "Corner lots",
+    "title": "Planning a Charlotte pergola on a corner lot",
+    "description": "Sketch a Charlotte corner lot for a pergola quote. Check the two street edges, sight lines and privacy screen positions.",
+    "topic": "charlotte-pergola",
+    "sections": [
+      [
+        "Identify both street edges",
+        "Use the property survey to mark each road, the house and the outer roof corners. Record the distance to the property lines separately from the distance to the fence. Ask zoning staff which yard designations apply."
+      ],
+      [
+        "Choose the privacy angle",
+        "Sit at the planned table and note which opening faces passing traffic. Compare one retractable screen with a different table orientation. Mark the driveway view and ask whether screening would affect visibility requirements."
+      ],
+      [
+        "Local review",
+        "Confirm the zoning district and applicable setbacks with Charlotte before fixing the roof dimensions. Ask which office handles the building review for your address.",
+        "https://www.charlottenc.gov/Growth-and-Development/Planning-and-Development/Zoning/Frequently-Asked-Questions",
+        "Charlotte zoning questions"
+      ]
+    ]
+  },
+  {
+    "name": "San Francisco",
+    "state": "California",
+    "focus": "Narrow rear terraces",
+    "title": "Pergola design for a San Francisco rear terrace",
+    "description": "Preserve daylight and privacy on a narrow San Francisco terrace. Compare roof stack locations and prepare a side elevation for planning review.",
+    "topic": "san-francisco-pergola",
+    "sections": [
+      [
+        "Check daylight from inside",
+        "Photograph the view looking out through the rear windows. Draw the top beam across a copy of the image. For a retractable roof, ask how deep the gathered fabric will be and compare placing it near the wall or at the garden end."
+      ],
+      [
+        "Draw the neighbouring side",
+        "On a side elevation, mark the existing railing, proposed roof height and any screen cassette. Include the level of the terrace relative to the yard below. Ask for a structural review of the supports if the terrace is elevated."
+      ],
+      [
+        "Local review",
+        "Ask the San Francisco Planning counter how to document the rear yard, privacy and projection of the proposed structure. Include the project address and a dimensioned sketch.",
+        "mailto:pic@sfgov.org",
+        "SF Planning · pic@sfgov.org"
+      ]
+    ]
+  },
+  {
+    "name": "Scottsdale",
+    "state": "Arizona",
+    "focus": "Poolside shade",
+    "title": "Designing a Scottsdale pergola for poolside loungers",
+    "description": "Plan a Scottsdale shade retreat around reclining chairs, pool access and sunset views. Compare roof coverage at different times of day.",
+    "topic": "scottsdale-pergola",
+    "sections": [
+      [
+        "Measure with the loungers fully extended",
+        "Place the loungers, side tables and umbrellas where you actually use them. Mark the footrests at full extension. Measure the space left for walking and show the pool barrier and gate swing on the drawing."
+      ],
+      [
+        "Choose where the view opens",
+        "Compare louvers tilted for reading with a canopy retracted for evening use. Mark the direction of the view from each seat. Request a drawing showing the folded fabric and any screen housings before deciding which edge faces the pool."
+      ],
+      [
+        "Local review",
+        "Show Scottsdale Permit Services the existing pool layout and the proposed perimeter of the roof. Ask whether the frame, electrical supply or barrier clearances require separate review.",
+        "https://www.scottsdaleaz.gov/planning-development/permit-services",
+        "Scottsdale permit services"
+      ]
+    ]
+  },
+  {
+    "name": "Naples",
+    "state": "Florida",
+    "focus": "Coastal finishes",
+    "title": "Choosing a coastal pergola for a Naples lanai",
+    "description": "Compare finishes and maintenance requirements for a Naples lanai. Prepare questions about flood information, hardware and coastal exposure.",
+    "topic": "naples-pergola",
+    "sections": [
+      [
+        "Ask what the finish covers",
+        "Request a physical colour sample and written coating specifications for the frame. Ask separately about fasteners, motor housings and screen tracks. Check the maintenance schedule and any coastal exclusions in the proposed warranty."
+      ],
+      [
+        "Document the existing lanai",
+        "Photograph the enclosure, thresholds and drainage points. Mark the intended location of powered components on the plan. Ask a qualified local designer to confirm site elevations, wind documentation and the suitability of the proposed connections."
+      ],
+      [
+        "Local review",
+        "For a City of Naples property, ask the Building Department which flood zone information and elevation records to supply. Confirm the jurisdiction before relying on a city review.",
+        "tel:+12392135020",
+        "Naples Building Department · 239-213-5020"
+      ]
+    ]
   }
 ];

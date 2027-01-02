@@ -33,13 +33,16 @@ fieldset{border:1px solid #acc1b3;border-radius:16px;padding:20px;margin:0 0 32p
 @media print{main{display:block;margin:0}aside{position:static}aside img,footer,.btn,article>p:has(a){display:none}body{font-size:11pt;width:100%}section,fieldset{break-inside:avoid}h1{font-size:24pt}h2{font-size:16pt}p,label,section{margin:0;padding:4px 0}section a:after{content:" (" attr(href) ")";overflow-wrap:anywhere}}
 .cities{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.cities a{font-size:15px;text-decoration:none;border:1px solid #acc1b3;padding:10px 14px;border-radius:24px}.cities a:hover,.cities a:focus-visible{background:#204535;color:white}section:target{background:#eef4e8}section{scroll-margin-top:16px}@media print{.cities,section a[href^="tel:"]:after{display:none}}
 .local{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0 32px}.local h3{grid-column:1/-1;font-size:15px;letter-spacing:.07em;text-transform:uppercase;margin:16px 0 0}.local h2{grid-column:1/-1}.local a{padding:14px;background:#eff3ec;border-radius:12px;text-decoration:none;font-size:14px}.local strong{font:21px Georgia}.local a:hover{background:#e0ebdc}@media print{.local{display:none}}
+#city-tools{grid-column:1/-1}#city-query{box-sizing:border-box;background:white;color:inherit;border:1px solid #94ab9b;border-radius:12px;padding:12px;width:100%;height:auto;margin:0;font:inherit}#city-count{display:block;font-size:14px;margin-top:6px}.local a{overflow-wrap:anywhere}
 </style></head>
 <body><header><a href={base}><img src="/images/logos/artdeco-logo-dark.svg" alt="ArtDeco Outdoor"/></a><a class="btn" href={base+'#design'}>{fr?'Configurer en 3D':'Design in 3D'} ↗</a></header>
 <main><aside><small>{market.label} / {fr?'GUIDE DE PROJET':'PLANNING GUIDE'}</small><h1>{g.title}</h1><img src={photo} alt={models[i===1?1:0][fr?'fr':'en'][0]}/></aside>
 <article>{city&&<p><a href={base+'guides/pergola-permits/'}>← US city guides · {city.state}</a></p>}<p>{g.description}</p>
 {topic==='pergola-permits'&&<nav class="cities" aria-label={fr?'Villes':'Cities'}>{g.sections.slice(1,-1).map(([city],n)=><a href={'#area-'+(n+1)}>{city}</a>)}</nav>}
-{topic==='pergola-permits'&&lang==='en-us'&&<nav class="local" aria-label="More US planning guides"><h2>Explore by state</h2>{states.map(state=><><h3>{state}</h3>{cities.filter(c=>c.state===state).sort((a,b)=>a.name.localeCompare(b.name)).map(c=><a href={base+'guides/'+c.topic+'/'}><strong>{c.name} ↗</strong><br/>{c.focus}</a>)}</> )}</nav>}
-{g.sections.map(([title,copy,link,label],n)=><section id={'area-'+n}><small>0{n+1} / 0{g.sections.length}</small><h2>{title}</h2><p>{copy}</p>{link&&<p>{link.startsWith('tel:') ? <a href={link}>{label}</a> : <a href={link} target="_blank" rel="noopener">{label} ↗</a>}</p>}</section>)}
+{topic==='pergola-permits'&&lang==='en-us'&&<nav class="local" aria-label="More US planning guides"><h2>Explore by state</h2>
+<div id="city-tools" hidden><label for="city-query">Find a city or state</label><input type="search" id="city-query" placeholder="Try Las Vegas or Texas" /><output id="city-count" aria-live="polite"></output></div>
+{states.map(state=><><h3 data-region={state}>{state}</h3>{cities.filter(c=>c.state===state).sort((a,b)=>a.name.localeCompare(b.name)).map(c=><a data-state={state} href={base+'guides/'+c.topic+'/'}><strong>{c.name} ↗</strong><br/>{c.focus}</a>)}</> )}</nav>}
+{g.sections.map(([title,copy,link,label],n)=><section id={'area-'+n}><small>0{n+1} / 0{g.sections.length}</small><h2>{title}</h2><p>{copy}</p>{link&&<p>{link.startsWith('tel:')||link.startsWith('mailto:') ? <a href={link}>{label}</a> : <a href={link} target="_blank" rel="noopener">{label} ↗</a>}</p>}</section>)}
 {topic==='pergola-permits'&&<fieldset>
 <legend>{fr?'Dossier à préparer':'Project checklist'}</legend>
 {(fr?['Plan coté du terrain et photos','Hauteurs et position des poteaux','Toiture, parois et alimentation électrique','Avis de la municipalité sur les permis','Plans vérifiés par un professionnel']:['Dimensioned site plan and photos','Heights and post locations','Roof, side panels and power supply','Permit guidance from the local authority','Drawings reviewed by a local professional']).map(item=><label><input type="checkbox"/> {item}</label>)}
@@ -49,4 +52,20 @@ fieldset{border:1px solid #acc1b3;border-radius:16px;padding:20px;margin:0 0 32p
 {models.map(m=><p><a href={base+m.slug+'/'}>{m[fr?'fr':'en'][0]} ↗</a></p>)}
 <a class="btn" href={base+'#design'}>{fr?'Demander un devis':'Request a kit quote'} ↗</a></article></main>
 {city&&cities.some(c=>c!==city&&c.state===city.state)&&<nav class="local" aria-label="Nearby project guides"><h2>More in {city.state}</h2>{cities.filter(c=>c!==city&&c.state===city.state).map(c=><a href={base+'guides/'+c.topic+'/'}><strong>{c.name} ↗</strong><br/>{c.focus}</a>)}</nav>}
-<footer>{list.filter(x=>city?x.path.endsWith("/louvered-vs-retractable/"):x!==g).map(x=><a href={x.path}>{x.title} →</a>)}{!city&&Object.keys(markets).filter(k=>k!==lang).map(k=><a href={guides(k)[i].path}>{markets[k].lang}</a>)}</footer></body></html>
+<footer>{list.filter(x=>city?x.path.endsWith("/louvered-vs-retractable/"):x!==g).map(x=><a href={x.path}>{x.title} →</a>)}{!city&&Object.keys(markets).filter(k=>k!==lang).map(k=><a href={guides(k)[i].path}>{markets[k].lang}</a>)}</footer><script is:inline>
+const cityQuery=document.getElementById('city-query');
+if(cityQuery){
+ const normalizeCity=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const cards=Array.from(document.querySelectorAll('a[data-state]'));
+ const filterCities=()=>{
+  const term=normalizeCity(cityQuery.value);
+  for(const card of cards)card.hidden=!normalizeCity(card.dataset.state+' '+card.querySelector('strong').textContent).includes(term);
+  const shown=cards.filter(card=>!card.hidden);
+  for(const h of document.querySelectorAll('h3[data-region]'))h.hidden=!shown.some(card=>card.dataset.state===h.dataset.region);
+  document.getElementById('city-count').textContent=shown.length?shown.length+(shown.length===1?' guide':' guides'):'No matching guides. Clear the search to see all cities.';
+ };
+ document.getElementById('city-tools').hidden=false;
+ cityQuery.addEventListener('input',filterCities);
+ filterCities();
+}
+</script></body></html>

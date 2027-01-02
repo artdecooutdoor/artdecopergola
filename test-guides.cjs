@@ -46,6 +46,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
    assert.equal(await p.locator('article section').count(),lang==='en-us'&&link.endsWith('/pergola-permits/')?8:4);
    assert(await p.locator('aside img').evaluate(img=>img.naturalWidth>0));
   }
+  if(lang==='en-us'){
+   const local=await p.locator('.local a').evaluateAll(as=>as.map(a=>a.href));
+   assert.equal(new Set(local).size,8);
+   for(const url of local){
+    await p.goto(url);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await p.locator('section').count(),3);
+    assert.equal(await p.locator('article .btn').getAttribute('href'),'/en-us/#design');
+   }
+  }
   await p.click('header .btn');
   await p.locator('[data-pin="A"]').waitFor();
   await p.click('#photoMode');

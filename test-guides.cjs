@@ -16,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  for(const lang of ['en-us','en-ca','fr-ca']){
   await p.goto(host+'/'+lang+'/');
   await p.waitForSelector('#heightLabel:not(:empty)');
-  assert.equal(await p.locator('.reading a:visible').count(),3);
+  assert.equal(await p.locator('.reading a:visible').count(),4);
   const initial=await p.locator('.lead').evaluate(img=>img.currentSrc);
   assert(initial.endsWith('-560.webp'),initial);
   assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/viewer.'))),false);
@@ -25,6 +25,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   const links=await p.locator('.reading a').evaluateAll(nodes=>nodes.map(n=>n.href));
   for(const link of links){
    await p.goto(link);
+   if(link.endsWith('/pergola-permits/')){
+    assert.equal(await p.locator('section a').count(),2);
+    assert.equal(await p.locator('fieldset input').count(),5);
+    await p.locator('fieldset input').first().check();
+    await p.emulateMedia({media:'print'});
+    assert(await p.locator('fieldset').isVisible());
+    assert(await p.locator('button.btn').isHidden());
+    await p.emulateMedia({media:'screen'});
+   }
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.equal(await p.locator('article section').count(),4);
    assert(await p.locator('aside img').evaluate(img=>img.naturalWidth>0));

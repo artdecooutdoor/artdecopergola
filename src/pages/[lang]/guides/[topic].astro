@@ -26,10 +26,17 @@ h2{font-size:30px}section{border-top:1px solid #ced8cf;padding:14px 0}p{margin:0
 .btn{display:inline-block;background:#204535;color:white;padding:12px 18px;border-radius:30px;text-decoration:none;font-size:14px}
 footer{border-top:1px solid #ced8cf;margin-bottom:40px}
 @media(max-width:780px){main{display:block}aside{position:static;margin-bottom:26px}aside img{aspect-ratio:16/9}header{font-size:13px}}
+fieldset{border:1px solid #acc1b3;border-radius:16px;padding:20px;margin:0 0 32px;min-width:0}legend{font:26px Georgia}label{display:flex;gap:10px;padding:10px 0;cursor:pointer}input{flex:none;width:20px;height:20px;accent-color:#204535}button{cursor:pointer;border:none;margin-top:16px}
+@media print{main{display:block;margin:0}aside{position:static}aside img,footer,.btn,article>p:has(a){display:none}body{font-size:11pt;width:100%}section,fieldset{break-inside:avoid}h1{font-size:24pt}h2{font-size:16pt}p,label,section{margin:0;padding:4px 0}section a:after{content:" (" attr(href) ")";overflow-wrap:anywhere}}
 </style></head>
 <body><header><a href={base}><img src="/images/logos/artdeco-logo-dark.svg" alt="ArtDeco Outdoor"/></a><a class="btn" href={base+'#design'}>{fr?'Configurer en 3D':'Design in 3D'} ↗</a></header>
 <main><aside><small>{market.label} / {fr?'GUIDE DE PROJET':'PLANNING GUIDE'}</small><h1>{g.title}</h1><img src={photo} alt={models[i===1?1:0][fr?'fr':'en'][0]}/></aside>
-<article><p>{g.description}</p>{g.sections.map(([title,copy],n)=><section><small>0{n+1} / 04</small><h2>{title}</h2><p>{copy}</p></section>)}
+<article><p>{g.description}</p>{g.sections.map(([title,copy,link,label],n)=><section><small>0{n+1} / 04</small><h2>{title}</h2><p>{copy}</p>{link&&<p><a href={link} target="_blank" rel="noopener">{label} ↗</a></p>}</section>)}
+{topic==='pergola-permits'&&<fieldset>
+<legend>{fr?'Dossier à préparer':'Project checklist'}</legend>
+{(fr?['Plan coté du terrain et photos','Hauteurs et position des poteaux','Toiture, parois et alimentation électrique','Avis de la municipalité sur les permis','Plans vérifiés par un professionnel']:['Dimensioned site plan and photos','Heights and post locations','Roof, side panels and power supply','Permit guidance from the local authority','Drawings reviewed by a local professional']).map(item=><label><input type="checkbox"/> {item}</label>)}
+<button class="btn" type="button" onclick="window.print()">{fr?'Imprimer ou enregistrer en PDF':'Print or save as PDF'}</button>
+</fieldset>}
 {models.map(m=><p><a href={base+m.slug+'/'}>{m[fr?'fr':'en'][0]} ↗</a></p>)}
 <a class="btn" href={base+'#design'}>{fr?'Demander un devis':'Request a kit quote'} ↗</a></article></main>
 <footer>{list.filter(x=>x!==g).map(x=><a href={x.path}>{x.title} →</a>)}{Object.keys(markets).filter(k=>k!==lang).map(k=><a href={guides(k)[i].path}>{markets[k].lang}</a>)}</footer></body></html>

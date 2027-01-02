@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const read=p=>fs.readFileSync(p,'utf8'),site='https://artdecopergola.com';
 const urls=[...read('dist/sitemap.xml').matchAll(/<loc>([^<]+)/g)].map(x=>x[1]);
-assert.equal(new Set(urls).size,86);
-assert.equal(urls.length,86);
+assert.equal(new Set(urls).size,78+cities.length);
+assert.equal(urls.length,78+cities.length);
+for(const c of cities)assert(urls.includes(site+'/en-us/guides/'+c.topic+'/'),c.name);
 const titles=new Set(),descs=new Set(),errors=[];
 for(const url of urls){
  const path=url.slice(site.length),html=read('dist'+path+'index.html');

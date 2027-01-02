@@ -48,11 +48,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   }
   if(lang==='en-us'){
    const local=await p.locator('.local a').evaluateAll(as=>as.map(a=>a.href));
-   assert.equal(new Set(local).size,8);
+   assert.equal(new Set(local).size,16);
+   assert.equal(await p.locator('.local h3').count(),7);
    for(const url of local){
     await p.goto(url);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await p.locator('section').count(),3);
+    const nearby=await p.locator('.local a').evaluateAll(as=>as.map(a=>a.href));
+    assert(nearby.every(href=>href!==url&&local.includes(href)));
+    if(/(tampa|irvine|plano)-pergola/.test(url))assert(nearby.length>=2);
     assert.equal(await p.locator('article .btn').getAttribute('href'),'/en-us/#design');
    }
   }

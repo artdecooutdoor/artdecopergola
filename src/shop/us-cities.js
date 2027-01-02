@@ -20,7 +20,8 @@ export const cities = [
         "Chicago city services · 311"
       ]
     ],
-    "title": "Planning a pergola for a Chicago deck or porch"
+    "title": "Planning a pergola for a Chicago deck or porch",
+    "state": "Illinois"
   },
   {
     "name": "Houston",
@@ -43,7 +44,8 @@ export const cities = [
         "Houston permit portal"
       ]
     ],
-    "title": "Houston pergola planning for drainage and delivery"
+    "title": "Houston pergola planning for drainage and delivery",
+    "state": "Texas"
   },
   {
     "name": "Phoenix",
@@ -66,7 +68,8 @@ export const cities = [
         "Phoenix residential code line · 602-262-7884"
       ]
     ],
-    "title": "Choosing a pergola for afternoon shade in Phoenix"
+    "title": "Choosing a pergola for afternoon shade in Phoenix",
+    "state": "Arizona"
   },
   {
     "name": "Philadelphia",
@@ -89,7 +92,8 @@ export const cities = [
         "Philadelphia L&I · 215-686-8686"
       ]
     ],
-    "title": "Pergolas for Philadelphia rowhouses and roof decks"
+    "title": "Pergolas for Philadelphia rowhouses and roof decks",
+    "state": "Pennsylvania"
   },
   {
     "name": "San Diego",
@@ -112,7 +116,8 @@ export const cities = [
         "San Diego patio cover bulletin"
       ]
     ],
-    "title": "Planning a San Diego pergola beside sliding doors"
+    "title": "Planning a San Diego pergola beside sliding doors",
+    "state": "California"
   },
   {
     "name": "San Antonio",
@@ -135,7 +140,8 @@ export const cities = [
         "San Antonio residential permits"
       ]
     ],
-    "title": "Motorized pergolas for San Antonio patios"
+    "title": "Motorized pergolas for San Antonio patios",
+    "state": "Texas"
   },
   {
     "name": "Austin",
@@ -158,7 +164,8 @@ export const cities = [
         "Austin residential permit applications"
       ]
     ],
-    "title": "Planning an Austin pergola around trees"
+    "title": "Planning an Austin pergola around trees",
+    "state": "Texas"
   },
   {
     "name": "Denver",
@@ -181,6 +188,199 @@ export const cities = [
         "Denver home project permits"
       ]
     ],
-    "title": "Denver pergola planning for snow and roof clearance"
+    "title": "Denver pergola planning for snow and roof clearance",
+    "state": "Colorado"
+  },
+  {
+    "name": "Tampa",
+    "state": "Florida",
+    "focus": "Poolside dining",
+    "title": "Choosing a poolside pergola in Tampa",
+    "description": "Compare louvered and retractable roofs for a Tampa pool deck. Map the dining area, screen enclosure and delivery route before requesting a quote.",
+    "topic": "tampa-pergola",
+    "sections": [
+      [
+        "Start with the pool gate",
+        "Mark the gate swing and the path from the back door to the water. Place your dining chairs in their pulled-out positions. Measure the rectangle left for posts and show the screen enclosure separately on the plan."
+      ],
+      [
+        "Keep the view from the kitchen",
+        "If you want a clear view of the sky during breakfast, compare where the fabric gathers when retracted. For shade that changes through lunch, try rotating aluminum louvers in the 3D view. Ask for the roof outlet position relative to the pool."
+      ],
+      [
+        "Local review",
+        "Show Tampa staff whether the proposed roof stands alone or connects to the house. Ask which application covers the work and whether the existing enclosure needs separate review.",
+        "https://www.tampa.gov/sites/default/files/document/2026/how-to-select-a-permit-application-type_ada.pdf",
+        "Tampa application guide (PDF)"
+      ]
+    ]
+  },
+  {
+    "name": "Orlando",
+    "state": "Florida",
+    "focus": "Lanai extensions",
+    "title": "Extending an Orlando lanai with a pergola",
+    "description": "Plan an Orlando lanai extension around your existing eave and screen doors. Compare roof heights and prepare a request for product documentation.",
+    "topic": "orlando-pergola",
+    "sections": [
+      [
+        "Draw a side view of the lanai",
+        "Measure from the finished floor to the gutter, lowest soffit and top of the screen door. Include any step down to the new patio. A single height measured at the wall can hide a difference at the outer posts."
+      ],
+      [
+        "Price two roof positions",
+        "Ask for a freestanding option just beyond the eave and a second layout aligned with the existing roof edge. Compare clear height, the strip of uncovered patio between roofs and where each gutter empties."
+      ],
+      [
+        "Local review",
+        "Orlando lists documentation for products subject to Florida Product Approval. Confirm which components need approval and request the matching installation instructions before authorizing production.",
+        "https://www.orlando.gov/Building-Development/Permits-Inspections/Get-a-Permit/Permitting-Checklists/Residential-Permitting-Requirements",
+        "Orlando residential permit checklist"
+      ]
+    ]
+  },
+  {
+    "name": "Jacksonville",
+    "state": "Florida",
+    "focus": "Riverfront patios",
+    "title": "Planning a pergola for a Jacksonville riverfront patio",
+    "description": "Frame the water view from a Jacksonville patio. Compare screen placement, exposed finishes and long-crate access for a custom pergola kit.",
+    "topic": "jacksonville-pergola",
+    "sections": [
+      [
+        "Find the view you want to keep",
+        "Sit in your usual seat and have someone hold a pole at each proposed post location. Take a photo from the sofa as well as from inside the house. Mark the opening where you want uninterrupted views."
+      ],
+      [
+        "Consider the exposed side separately",
+        "Compare a single ZIP screen facing the afternoon glare with screens on every opening. Ask for the coating and hardware specifications for your exposure, written screen operating limits and the longest shipping crate length if access is through a side yard."
+      ],
+      [
+        "Local review",
+        "Check the address with Jacksonville Building Inspection. Include the proposed screens in the initial inquiry and ask what documentation is needed for the exact site and roof design.",
+        "https://www.jacksonville.gov/departments/public-works/building-inspection-division/faqs",
+        "Jacksonville building inspection FAQ"
+      ]
+    ]
+  },
+  {
+    "name": "San José",
+    "state": "California",
+    "focus": "Compact courtyards",
+    "title": "A pergola for a compact San José courtyard",
+    "description": "Compare two pergola sizes for a San José courtyard. Preserve light at kitchen windows and leave room for doors, planting beds and everyday access.",
+    "topic": "san-jose-pergola",
+    "sections": [
+      [
+        "Compare 10 × 12 ft with 12 × 12 ft",
+        "The wider option adds 24 sq ft of roof area. Tape both outlines on the paving and try the route from the back door to the side gate with chairs in use. Record the narrowest point for each layout."
+      ],
+      [
+        "Check daylight indoors",
+        "Photograph the kitchen at the time you use it most. For a retractable canopy, mark which end would hold the folded fabric. For louvers, ask how far the open blades rise relative to the window above."
+      ],
+      [
+        "Local review",
+        "Call the San José Permit Center with the distance to the property line and the proposed overall height. Ask whether the wall connection or motor supply changes the review.",
+        "tel:+14085353555",
+        "San José Permit Center · 408-535-3555"
+      ]
+    ]
+  },
+  {
+    "name": "Sacramento",
+    "state": "California",
+    "focus": "Garden dining",
+    "title": "Freestanding pergolas for Sacramento gardens",
+    "description": "Plan a detached Sacramento dining pergola with a plot sketch, a shaded serving area and space for existing garden structures.",
+    "topic": "sacramento-pergola",
+    "sections": [
+      [
+        "Plot the whole garden",
+        "Mark the house, garage, shed and planting beds before adding the roof outline. Measure from the proposed roof edge and the nearest post to the property line separately. A post can sit well inside the outer roof edge."
+      ],
+      [
+        "Position the serving area",
+        "Set out the table and a serving cart at dinner time. If the cart sits in direct sun, compare shifting the frame with extending the projection. Include the route from the kitchen and the space needed to turn the cart in your sketch."
+      ],
+      [
+        "Local review",
+        "Use the city accessory structure handout to prepare questions about setbacks, height and lot coverage. Confirm how a detached roof with adjustable blades is classified.",
+        "https://www.cityofsacramento.gov/content/dam/portal/cdd/Building/Forms/CDD-0417_Residential-Accessory-Structures-Handout.pdf",
+        "Sacramento accessory structures (PDF)"
+      ]
+    ]
+  },
+  {
+    "name": "Irvine",
+    "state": "California",
+    "focus": "Exterior finishes",
+    "title": "Matching an Irvine patio pergola to your home",
+    "description": "Compare matte frame colours, roof profiles and privacy screens for an Irvine patio. Build a finish package for your installer and any association review.",
+    "topic": "irvine-pergola",
+    "sections": [
+      [
+        "Match the frame to a fixed feature",
+        "Choose one reference such as window trim or the patio door. Compare RAL 1013 and RAL 7016 in the viewer, then request physical finish samples. Hold both against the trim in morning light and afternoon shade before choosing."
+      ],
+      [
+        "Prepare a neighbour-facing view",
+        "Photograph the patio from the side boundary. Mark the top beam, visible motor housing and screen cassette. If your association reviews exterior changes, ask whether it needs colour samples, elevations or a separate screen drawing."
+      ],
+      [
+        "Local review",
+        "Check the project scope with Irvine Community Development. Confirm whether the frame, side screens and electrical work require different submissions.",
+        "https://permits.cityofirvine.org/irvinepermits/ApplyInstrutctions.htm",
+        "Irvine permit information"
+      ]
+    ]
+  },
+  {
+    "name": "Fort Worth",
+    "state": "Texas",
+    "focus": "Detached lounge",
+    "title": "Designing a Fort Worth backyard lounge with a pergola",
+    "description": "Lay out a freestanding pergola for a Fort Worth lounge. Compare furniture clearance, screen positions and access for large deliveries.",
+    "topic": "fort-worth-pergola",
+    "sections": [
+      [
+        "Work from the seating group",
+        "For a 14 × 12 ft outline, mark the corners of the sofa and coffee table before choosing posts. Request the inside dimensions between posts. The advertised roof footprint includes space you cannot use for furniture."
+      ],
+      [
+        "Test the screen line",
+        "Run a string along the planned screen edge while laying out the furniture. Check whether the ottoman or a recliner crosses it when extended. Measure the side gate and the distance to the first turn for your delivery quote."
+      ],
+      [
+        "Local review",
+        "Bring a sketch showing the detached frame and any power supply to Fort Worth Development Services. Ask the permit assistance team which review route fits the project.",
+        "https://www.fortworthtexas.gov/departments/development-services/walk-in",
+        "Fort Worth permit assistance"
+      ]
+    ]
+  },
+  {
+    "name": "Plano",
+    "state": "Texas",
+    "focus": "Outdoor kitchens",
+    "title": "Planning a pergola beside a Plano outdoor kitchen",
+    "description": "Compare a dining pergola beside a Plano outdoor kitchen with a separate covered lounge. Record appliance clearances and screen locations before ordering.",
+    "topic": "plano-pergola",
+    "sections": [
+      [
+        "Separate cooking and seating zones",
+        "Sketch the grill, lid travel, exhaust outlet and dining area. Keep the cooking equipment outside the proposed roof in your first layout. Have a qualified installer check appliance instructions and local clearance requirements before considering any overlap."
+      ],
+      [
+        "Compare two dining layouts",
+        "Try placing the long edge of the table parallel to the serving counter, then turn it through 90 degrees. Mark the path for carrying dishes when all seats are occupied. Keep the proposed screen track out of that route."
+      ],
+      [
+        "Local review",
+        "Contact Plano Building Inspections with the appliance layout and roof plan. Ask which reviews apply to the shade structure and any changes to gas or electrical services.",
+        "https://www.plano.gov/city-of-plano-contacts",
+        "Plano city contacts · Building Inspections"
+      ]
+    ]
   }
 ];

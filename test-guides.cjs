@@ -26,7 +26,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
   for(const link of links){
    await p.goto(link);
    if(link.endsWith('/pergola-permits/')){
-    assert.equal(await p.locator('section a').count(),2);
+    const cities=lang==='en-us'?6:2;
+    assert.equal(await p.locator('section a').count(),cities);
+    assert.equal(await p.locator('.cities a').count(),cities);
+    for(const a of await p.locator('.cities a').all()){
+     const hash=await a.getAttribute('href');
+     assert.equal(await p.locator(hash+' h2').innerText(),await a.innerText());
+    }
+    const numbers=await p.locator('a[href^="tel:"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+    assert.deepEqual(numbers,lang==='en-us'?['tel:+17863152000','tel:+12134733231']:['tel:+15148720311']);
     assert.equal(await p.locator('fieldset input').count(),5);
     await p.locator('fieldset input').first().check();
     await p.emulateMedia({media:'print'});
@@ -35,7 +43,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
     await p.emulateMedia({media:'screen'});
    }
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   assert.equal(await p.locator('article section').count(),4);
+   assert.equal(await p.locator('article section').count(),lang==='en-us'&&link.endsWith('/pergola-permits/')?8:4);
    assert(await p.locator('aside img').evaluate(img=>img.naturalWidth>0));
   }
   await p.click('header .btn');
